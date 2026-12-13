@@ -1,7 +1,8 @@
 ---
 phase: 1
 slug: login-foundation
-status: draft
+status: approved
+reviewed_at: 2026-12-13
 shadcn_initialized: false
 preset: "recommended, not yet run — repo is greenfield (no package.json/components.json exist yet). Executor's setup task must run: npx shadcn init with style=new-york, baseColor=slate, cssVariables=true"
 created: 2026-12-13
