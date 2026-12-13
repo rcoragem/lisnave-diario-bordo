@@ -28,7 +28,13 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Session persists after refreshing the page (no re-login needed)
   3. User can log out, ending the session
   4. A data action attempted without a valid session is rejected server-side, not just hidden by the UI
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Package gate, Next 16 + shadcn scaffold, failing Playwright e2e contract (RED), real Supabase project + fixed user
+- [ ] 01-02-PLAN.md — Login slice: form, Server Action, Supabase Auth, protected page; logout, proxy.ts refresh/return-to, requireSession()
+- [ ] 01-03-PLAN.md — types/tasks schema + RLS + private photos bucket, [BLOCKING] supabase db push, types read/write slice, AUTH-04 replay tests, check:auth-guard
+- [ ] 01-04-PLAN.md — Vercel production deploy, full e2e against deployed URL, README, human sign-off
 **UI hint**: yes
 
 ### Phase 2: Record a Task
@@ -66,6 +72,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Login & Foundation | 0/TBD | Not started | - |
+| 1. Login & Foundation | 0/4 | Planned | - |
 | 2. Record a Task | 0/TBD | Not started | - |
 | 3. Review Tasks | 0/TBD | Not started | - |
