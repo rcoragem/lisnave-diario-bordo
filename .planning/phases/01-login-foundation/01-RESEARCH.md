@@ -348,17 +348,20 @@ export async function logout() {
 
 ## Open Questions
 
-1. **Exact shape of `getClaims()`'s return value and error cases**
+1. **Exact shape of `getClaims()`'s return value and error cases** (RESOLVED)
+   - **Resolution:** `01-02-PLAN.md` Task 1 — `read_first` directs the executor to check the installed SDK's `.d.ts` for `getClaims()` directly, with `getUser()` as the documented fallback inside the shared `requireSession()` helper.
    - What we know: Supabase's docs recommend `getClaims()` over `getSession()`/`getUser()` for server-side gating in some current templates, and describe it as validating via the JWKS/Auth server.
    - What's unclear: The precise TypeScript return shape (`data.claims` vs another field) and whether `getUser()` remains equally valid/simpler for this single-user POC's needs.
    - Recommendation: During implementation, read the installed `@supabase/supabase-js`/`@supabase/ssr` version's TypeScript types directly (editor autocomplete/`.d.ts`) rather than trusting any single tutorial's snippet — both `getClaims()` and `getUser()` are documented as valid for this purpose; pick one and use it consistently in the shared `requireSession()` helper.
 
-2. **Will `create-next-app@latest` actually scaffold `proxy.ts` for Next 16.5.1 at build time?**
+2. **Will `create-next-app@latest` actually scaffold `proxy.ts` for Next 16.5.1 at build time?** (RESOLVED)
+   - **Resolution:** `01-01-PLAN.md` Task 2 checks the installed `next` version before trusting the `proxy.ts` naming; `01-02-PLAN.md` Task 2 `read_first` points at the live Next.js docs for the file convention.
    - What we know: Supabase's own docs state Next.js 16 uses `proxy.ts`.
    - What's unclear: Whether the scaffolding tool itself has caught up, or whether the executor needs to manually create/rename the file.
    - Recommendation: Treat this as a first-task verification step — run the scaffold, check what file (if any) is generated, and create `proxy.ts` manually if needed.
 
-3. **Should the Storage bucket already be created in Phase 1, or just configured/documented for Phase 2 to use?**
+3. **Should the Storage bucket already be created in Phase 1, or just configured/documented for Phase 2 to use?** (RESOLVED)
+   - **Resolution:** Created in Phase 1 — `01-03-PLAN.md` adds migration `20261213120100_photos_bucket.sql` (private bucket + `authenticated`-only RLS policy).
    - What we know: The phase goal says storage should be "wired" (durable) even though upload UI lands in Phase 2; `01-CONTEXT.md` specifics confirm a real Supabase Storage bucket, not a placeholder.
    - What's unclear: Whether Phase 1's definition of done includes actually creating the bucket + RLS policy via migration, or just documenting the plan for Phase 2 to execute.
    - Recommendation: Planner should create the bucket + RLS policy in Phase 1 (cheap, declarative, and matches "durable... underneath" framing in the phase description) even though no UI uses it yet — this avoids a Phase 2 task silently depending on undocumented manual dashboard setup.
