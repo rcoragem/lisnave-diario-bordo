@@ -34,11 +34,13 @@ Registar uma tarefa realizada (com fotos) em segundos, e conseguir vê-la depois
 - Nome do projeto sugere ligação à Lisnave (reparação naval, Lisboa) — as "tarefas realizadas" são o contexto de trabalho do utilizador lá.
 - Projeto greenfield, sem código existente.
 - Ambiente de desenvolvimento: Vercel (Next.js assumido por omissão, a confirmar nas fases de research/roadmap).
+- Repo: https://github.com/rcoragem/lisnave-diario-bordo
 
 ## Constraints
 
 - **Escopo**: É um POC — manter simples, as três peças (lista, formulário, calendário) são o suficiente para validar a ideia.
 - **Auth**: Login único, email fixo rodrigo.coragem9@gmail.com — sem necessidade de multi-conta.
+- **Stack**: Vercel (hosting) + Supabase (DB, auth, storage de fotos) — substitui a recomendação inicial de research (Neon/Drizzle/iron-session/Vercel Blob). A confirmar em detalhe na fase de planeamento/stack.
 
 ## Key Decisions
 
@@ -47,6 +49,7 @@ Registar uma tarefa realizada (com fotos) em segundos, e conseguir vê-la depois
 | Login email + password fixo | Simplicidade para POC de utilizador único | — Pending |
 | Types editáveis na app (não fixos no código) | Utilizador quer poder ajustar types e cores sem deploy | — Pending |
 | Calendário é vista alternativa à lista (mesmos dados) | Pedido explícito do utilizador | — Pending |
+| Vercel + Supabase como stack (não Neon/Drizzle/iron-session) | Pedido explícito do utilizador; Supabase cobre DB+Auth+Storage num só serviço | — Pending |
 
 ## Evolution
 
