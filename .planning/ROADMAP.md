@@ -7,6 +7,7 @@ A single-user task log: login, record a completed task with a photo in seconds, 
 ## Phases
 
 **Phase Numbering:**
+
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
@@ -19,49 +20,70 @@ Decimal phases appear between their surrounding integers in numeric order.
 ## Phase Details
 
 ### Phase 1: Login & Foundation
+
 **Goal**: User can securely access their private task log, and the app has a durable data model + photo storage ready underneath
 **Mode:** mvp
 **Depends on**: Nothing (first phase)
 **Requirements**: AUTH-01, AUTH-02, AUTH-03, AUTH-04
 **Success Criteria** (what must be TRUE):
+
   1. User can log in with the fixed email (rodrigo.coragem9@gmail.com) + password and reach the app
   2. Session persists after refreshing the page (no re-login needed)
   3. User can log out, ending the session
   4. A data action attempted without a valid session is rejected server-side, not just hidden by the UI
+
 **Plans**: 4 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 01-01-PLAN.md — Package gate, Next 16 + shadcn scaffold, failing Playwright e2e contract (RED), real Supabase project + fixed user
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 01-02-PLAN.md — Login slice: form, Server Action, Supabase Auth, protected page; logout, proxy.ts refresh/return-to, requireSession()
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 01-03-PLAN.md — types/tasks schema + RLS + private photos bucket, [BLOCKING] supabase db push, types read/write slice, AUTH-04 replay tests, check:auth-guard
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 01-04-PLAN.md — Vercel production deploy, full e2e against deployed URL, README, human sign-off
+
 **UI hint**: yes
 
 ### Phase 2: Record a Task
+
 **Goal**: User can manage their own types and record a completed task — title, type, description, date/time, photos — in seconds
 **Mode:** mvp
 **Depends on**: Phase 1
 **Requirements**: TYPE-01, TYPE-02, TYPE-03, ENTRY-01, ENTRY-02, ENTRY-03, ENTRY-04, ENTRY-05
 **Success Criteria** (what must be TRUE):
+
   1. On first use, the entry form already offers a set of pre-defined types to choose from
   2. User can create a new type (name + color) and it's immediately available when logging an entry
   3. User can edit an existing type's name/color, and every entry already tagged with that type reflects the change
   4. User can create an entry with title, type, description, and date/time (prefilled to now, editable), attaching one or more photos that are compressed in the browser before upload
   5. User can edit or delete an existing entry afterward
+
 **Plans**: TBD
 **UI hint**: yes
 
 ### Phase 3: Review Tasks
+
 **Goal**: User can review logged tasks as a list or calendar, open any one for full detail, and filter by type
 **Mode:** mvp
 **Depends on**: Phase 2
 **Requirements**: LIST-01, CAL-01, CAL-02, DETAIL-01, FILTER-01
 **Success Criteria** (what must be TRUE):
+
   1. User sees entries in a reverse-chronological list, each colored by its type
   2. User sees entries on a monthly calendar, placed on their date and colored by type
   3. The list and calendar always show the same entries (one data source, two views — e.g. an entry added once appears in both)
   4. User can open an entry from either view and see its full description and photos
   5. User can filter the list/calendar down to a single type
+
 **Plans**: TBD
 **UI hint**: yes
 
