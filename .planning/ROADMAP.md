@@ -13,7 +13,7 @@ A single-user task log: login, record a completed task with a photo in seconds, 
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Login & Foundation** - User can securely log into the private app; data model and photo storage are wired and durable
+- [x] **Phase 1: Login & Foundation** - User can securely log into the private app; data model and photo storage are wired and durable
 - [ ] **Phase 2: Record a Task** - User can manage types and create/edit/delete entries with compressed photos, in seconds
 - [ ] **Phase 3: Review Tasks** - User can review entries as a list or calendar, open full details, and filter by type
 
@@ -32,24 +32,24 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. User can log out, ending the session
   4. A data action attempted without a valid session is rejected server-side, not just hidden by the UI
 
-**Plans**: 4 plans
+**Plans**: 4 plans (all complete)
 
 Plans:
 **Wave 1**
 
-- [ ] 01-01-PLAN.md — Package gate, Next 16 + shadcn scaffold, failing Playwright e2e contract (RED), real Supabase project + fixed user
+- [x] 01-01-PLAN.md — Package gate, Next 16 + shadcn scaffold, failing Playwright e2e contract (RED), real Supabase project + fixed user
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 01-02-PLAN.md — Login slice: form, Server Action, Supabase Auth, protected page; logout, proxy.ts refresh/return-to, requireSession()
+- [x] 01-02-PLAN.md — Login slice: form, Server Action, Supabase Auth, protected page; logout, proxy.ts refresh/return-to, requireSession()
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 01-03-PLAN.md — types/tasks schema + RLS + private photos bucket, [BLOCKING] supabase db push, types read/write slice, AUTH-04 replay tests, check:auth-guard
+- [x] 01-03-PLAN.md — types/tasks schema + RLS + private photos bucket, [BLOCKING] supabase db push, types read/write slice, AUTH-04 replay tests, check:auth-guard
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 01-04-PLAN.md — Vercel production deploy, full e2e against deployed URL, README, human sign-off
+- [x] 01-04-PLAN.md — Vercel production deploy, full e2e against deployed URL, README, human sign-off (deployed: https://lisnave-diario-bordo.vercel.app)
 
 **UI hint**: yes
 
@@ -94,6 +94,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Login & Foundation | 0/4 | Planned | - |
+| 1. Login & Foundation | 4/4 | Complete | 2026-12-14 |
 | 2. Record a Task | 0/TBD | Not started | - |
 | 3. Review Tasks | 0/TBD | Not started | - |
