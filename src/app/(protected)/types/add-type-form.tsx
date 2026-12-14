@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { createType, type CreateTypeState } from "./types/type-actions";
+import { createType, type CreateTypeState } from "./type-actions";
 
 const initialState: CreateTypeState = { ok: false, error: null };
 

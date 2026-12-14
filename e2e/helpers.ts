@@ -54,14 +54,28 @@ function requireEnv(name: string, value: string): string {
 
 export async function login(
   page: Page,
-  opts?: { email?: string; password?: string; startUrl?: string },
+  opts?: {
+    email?: string;
+    password?: string;
+    startUrl?: string;
+    expectSuccess?: boolean;
+  },
 ): Promise<void> {
   const email = opts?.email ?? requireEnv("E2E_EMAIL", E2E_EMAIL);
   const password = opts?.password ?? requireEnv("E2E_PASSWORD", E2E_PASSWORD);
   const startUrl = opts?.startUrl ?? "/login";
+  const expectSuccess = opts?.expectSuccess ?? true;
 
   await page.goto(startUrl);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
+  // A successful login navigates off /login; callers that immediately do a
+  // hard `page.goto()` need that navigation (and the session cookie it
+  // carries) to have landed first, since `goto` doesn't auto-retry like an
+  // assertion does. Callers testing a deliberately wrong credential (which
+  // stays on /login) opt out with `expectSuccess: false`.
+  if (expectSuccess) {
+    await page.waitForURL((url) => url.pathname !== "/login");
+  }
 }

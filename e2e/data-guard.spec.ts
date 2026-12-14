@@ -108,20 +108,25 @@ test.describe("AUTH-04: types UI data slice", () => {
     const name = `e2e-ui-${Date.now()}`;
 
     await login(page);
-    await page.getByLabel("Nome").fill(name);
-    await page.locator('input[name="color"]').fill("#2563eb");
-    await page.getByRole("button", { name: "Adicionar type" }).click();
+    await page.goto("/types");
+    const addForm = page.locator("form", { has: page.getByRole("button", { name: "Adicionar type" }) });
+    await addForm.getByLabel("Nome").fill(name);
+    await addForm.locator('input[name="color"]').fill("#2563eb");
+    await addForm.getByRole("button", { name: "Adicionar type" }).click();
 
-    await expect(page.getByText(name)).toBeVisible();
+    // The name renders only as an EditTypeForm input value, not plain text.
+    await expect(page.locator(`input[value="${name}"]`)).toBeVisible();
 
     await page.reload();
-    await expect(page.getByText(name)).toBeVisible();
+    await expect(page.locator(`input[value="${name}"]`)).toBeVisible();
   });
 
   test("AUTH-04 action replay", async ({ page, playwright, baseURL }) => {
     const name = `e2e-replay-${Date.now()}`;
 
     await login(page);
+    await page.goto("/types");
+    const addForm = page.locator("form", { has: page.getByRole("button", { name: "Adicionar type" }) });
 
     let captured:
       | { url: string; headers: Record<string, string>; postData: string | null }
@@ -146,9 +151,9 @@ test.describe("AUTH-04: types UI data slice", () => {
       await route.continue();
     });
 
-    await page.getByLabel("Nome").fill(name);
-    await page.locator('input[name="color"]').fill("#2563eb");
-    await page.getByRole("button", { name: "Adicionar type" }).click();
+    await addForm.getByLabel("Nome").fill(name);
+    await addForm.locator('input[name="color"]').fill("#2563eb");
+    await addForm.getByRole("button", { name: "Adicionar type" }).click();
     await expect.poll(() => captured).not.toBeNull();
 
     const payload = captured as unknown as {

@@ -16,7 +16,7 @@ test.describe("AUTH-01: login happy path", () => {
 
 test.describe("D-05: generic login failure message", () => {
   test("wrong password shows the generic error", async ({ page }) => {
-    await login(page, { password: "definitely-wrong-password" });
+    await login(page, { password: "definitely-wrong-password", expectSuccess: false });
     await expect(page).toHaveURL(/\/login/);
     // Next.js always renders a hidden role="alert" route-announcer, so scope
     // to the alert that actually carries the error copy.
@@ -27,7 +27,7 @@ test.describe("D-05: generic login failure message", () => {
 
   test("unknown email shows the identical generic error", async ({ page }) => {
     const unknownEmail = `nao-existe-${Date.now()}@example.com`;
-    await login(page, { email: unknownEmail, password: "any-password" });
+    await login(page, { email: unknownEmail, password: "any-password", expectSuccess: false });
     await expect(page).toHaveURL(/\/login/);
     const errorAlert = page.getByRole("alert").filter({ hasText: WRONG_PASSWORD_MESSAGE });
     await expect(errorAlert).toContainText(WRONG_PASSWORD_MESSAGE);
