@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { format } from "date-fns";
 import { requireSession } from "@/lib/supabase/require-session";
 import { createClient } from "@/lib/supabase/server";
@@ -61,9 +62,9 @@ export default async function EntryDetailPage({
         <a href={`/entries/${entry.id}/edit`} className="text-sm underline">
           Editar
         </a>
-        <a href="/" className="text-sm underline">
+        <Link href="/" className="text-sm underline">
           Voltar à lista
-        </a>
+        </Link>
       </div>
     </div>
   );

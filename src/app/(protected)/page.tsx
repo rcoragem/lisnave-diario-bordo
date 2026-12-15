@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireSession } from "@/lib/supabase/require-session";
 import { createClient } from "@/lib/supabase/server";
 import { deleteEntry } from "./entries/entry-actions";
@@ -21,12 +22,12 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <a href="/types" className="text-sm underline">
           Gerir types
         </a>
-        <a
+        <Link
           href="/entries/new"
           className="flex h-11 items-center rounded-md bg-blue-600 px-4 text-sm text-white hover:bg-blue-600/90"
         >
           Nova tarefa
-        </a>
+        </Link>
         <TypeFilter types={types ?? []} selected={typeId} />
       </nav>
 
