@@ -17,6 +17,31 @@ async function seedEntry(title: string, typeName: string, occurredAt: Date) {
   });
 }
 
+// Creates a brand-new type (zero other entries) and seeds one entry under
+// it, then returns the type id. The calendar's month view collapses a busy
+// day/week into a "+N more" overflow link once enough events pile up there
+// -- and this repo's e2e specs run against a real, never-reset Supabase
+// project, so a shared seeded type (e.g. "Consignação") accumulates entries
+// across every past run. Scoping to a fresh type keeps the calendar
+// assertion independent of however much unrelated data already exists.
+async function seedEntryWithNewType(title: string, occurredAt: Date): Promise<string> {
+  const client = await authedClient();
+  const { data: type } = await client
+    .from("types")
+    .insert({
+      name: `e2e-review-type-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      color: "#111111",
+    })
+    .select("id")
+    .single();
+  await client.from("tasks").insert({
+    title,
+    type_id: type!.id,
+    occurred_at: occurredAt.toISOString(),
+  });
+  return type!.id;
+}
+
 test.describe("LIST-01/DETAIL-01: list row opens detail", () => {
   test("clicking an entry's title on / opens its detail page", async ({ page }) => {
     const title = `e2e-review-detail-${Date.now()}`;
@@ -43,19 +68,19 @@ test.describe("CAL-01/CAL-02: calendar shows the same entries as the list", () =
     const title = `e2e-review-cal-${Date.now()}`;
     const lateNight = new Date();
     lateNight.setHours(23, 30, 0, 0);
-    await seedEntry(title, "Consignação", lateNight);
+    const typeId = await seedEntryWithNewType(title, lateNight);
     await login(page);
-    await page.goto("/");
+    await page.goto(`/?type=${typeId}`);
     await expect(page.getByText(title)).toBeVisible();
-    await page.goto("/calendar");
+    await page.goto(`/calendar?type=${typeId}`);
     await expect(page.getByText(title)).toBeVisible();
   });
 
   test("clicking an event on /calendar opens its detail page", async ({ page }) => {
     const title = `e2e-review-cal-click-${Date.now()}`;
-    await seedEntry(title, "Outros", new Date());
+    const typeId = await seedEntryWithNewType(title, new Date());
     await login(page);
-    await page.goto("/calendar");
+    await page.goto(`/calendar?type=${typeId}`);
     await page.getByText(title).click();
     await expect(page).toHaveURL(/\/entries\/[0-9a-f-]+$/);
     await expect(page.getByRole("heading", { name: title })).toBeVisible();

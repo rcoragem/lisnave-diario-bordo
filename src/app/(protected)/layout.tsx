@@ -1,6 +1,7 @@
 import { requireSession } from "@/lib/supabase/require-session";
 import { logout } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
+import { ViewTabs } from "./view-tabs";
 
 export default async function ProtectedLayout({
   children,
@@ -10,7 +11,10 @@ export default async function ProtectedLayout({
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex h-14 items-center justify-between border-b bg-white px-4">
-        <span className="text-base font-semibold">Diário de Bordo</span>
+        <div className="flex items-center gap-6">
+          <span className="text-base font-semibold">Diário de Bordo</span>
+          <ViewTabs />
+        </div>
         <form action={logout}>
           <Button
             type="submit"
