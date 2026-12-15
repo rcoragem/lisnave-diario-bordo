@@ -1,6 +1,8 @@
 import { requireSession } from "@/lib/supabase/require-session";
+import { createClient } from "@/lib/supabase/server";
 import { deleteEntry } from "./entries/entry-actions";
 import { getEntries } from "./entries/queries";
+import { TypeFilter } from "./entries/type-filter";
 import { Button } from "@/components/ui/button";
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
@@ -8,6 +10,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const { type } = await searchParams;
   const typeId = typeof type === "string" ? type : undefined;
   const entries = await getEntries({ typeId });
+  const supabase = await createClient();
+  const { data: types } = await supabase.from("types").select("id, name").order("name");
 
   return (
     <div className="flex flex-col gap-4">
@@ -23,6 +27,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         >
           Nova tarefa
         </a>
+        <TypeFilter types={types ?? []} selected={typeId} />
       </nav>
 
       <section className="mt-6">

@@ -43,7 +43,6 @@ export function CalendarView({ entries }: { entries: EntrySummary[] }) {
         previous: "Anterior",
         next: "Seguinte",
         month: "Mês",
-        noEventsInRange: "Sem tarefas neste período.",
       }}
     />
   );

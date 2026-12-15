@@ -1,5 +1,7 @@
 import { requireSession } from "@/lib/supabase/require-session";
+import { createClient } from "@/lib/supabase/server";
 import { getEntries } from "../entries/queries";
+import { TypeFilter } from "../entries/type-filter";
 import { CalendarView } from "./calendar-view";
 
 export default async function CalendarPage({
@@ -7,12 +9,22 @@ export default async function CalendarPage({
 }: PageProps<"/calendar">) {
   await requireSession();
   const { type } = await searchParams;
-  const entries = await getEntries({ typeId: typeof type === "string" ? type : undefined });
+  const typeId = typeof type === "string" ? type : undefined;
+  const entries = await getEntries({ typeId });
+  const supabase = await createClient();
+  const { data: types } = await supabase.from("types").select("id, name").order("name");
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Calendário</h1>
-      <CalendarView entries={entries} />
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-semibold">Calendário</h1>
+        <TypeFilter types={types ?? []} selected={typeId} />
+      </div>
+      {entries.length > 0 ? (
+        <CalendarView entries={entries} />
+      ) : (
+        <p className="text-sm text-muted-foreground">Sem tarefas neste período.</p>
+      )}
     </div>
   );
 }
