@@ -1,0 +1,107 @@
+import { test, expect } from "@playwright/test";
+import { login, authedClient } from "./helpers";
+
+test.describe.configure({ mode: "serial" });
+
+async function seedEntry(title: string, typeName: string, occurredAt: Date) {
+  const client = await authedClient();
+  const { data: type } = await client
+    .from("types")
+    .select("id")
+    .ilike("name", typeName)
+    .single();
+  await client.from("tasks").insert({
+    title,
+    type_id: type!.id,
+    occurred_at: occurredAt.toISOString(),
+  });
+}
+
+test.describe("LIST-01/DETAIL-01: list row opens detail", () => {
+  test("clicking an entry's title on / opens its detail page", async ({ page }) => {
+    const title = `e2e-review-detail-${Date.now()}`;
+    await seedEntry(title, "Outros", new Date());
+    await login(page);
+    await page.goto("/");
+    await page.getByRole("link", { name: title }).click();
+    await expect(page).toHaveURL(/\/entries\/[0-9a-f-]+$/);
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Editar" })).toBeVisible();
+  });
+
+  test("a well-formed but non-existent entry id 404s", async ({ page }) => {
+    await login(page);
+    const response = await page.goto(
+      "/entries/00000000-0000-0000-0000-000000000000",
+    );
+    expect(response?.status()).toBe(404);
+  });
+});
+
+test.describe("CAL-01/CAL-02: calendar shows the same entries as the list", () => {
+  test("an entry created on / also shows on /calendar, on its local day", async ({ page }) => {
+    const title = `e2e-review-cal-${Date.now()}`;
+    const lateNight = new Date();
+    lateNight.setHours(23, 30, 0, 0);
+    await seedEntry(title, "Consignação", lateNight);
+    await login(page);
+    await page.goto("/");
+    await expect(page.getByText(title)).toBeVisible();
+    await page.goto("/calendar");
+    await expect(page.getByText(title)).toBeVisible();
+  });
+
+  test("clicking an event on /calendar opens its detail page", async ({ page }) => {
+    const title = `e2e-review-cal-click-${Date.now()}`;
+    await seedEntry(title, "Outros", new Date());
+    await login(page);
+    await page.goto("/calendar");
+    await page.getByText(title).click();
+    await expect(page).toHaveURL(/\/entries\/[0-9a-f-]+$/);
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  });
+});
+
+test.describe("FILTER-01: type filter shared by list and calendar", () => {
+  test("filtering by type hides entries of other types on both views, and survives the Lista <-> Calendário switch", async ({
+    page,
+  }) => {
+    const matchTitle = `e2e-review-filter-match-${Date.now()}`;
+    const otherTitle = `e2e-review-filter-other-${Date.now()}`;
+    await seedEntry(matchTitle, "Pesquisa de gases", new Date());
+    await seedEntry(otherTitle, "Desconsignação", new Date());
+
+    await login(page);
+    await page.goto("/");
+    await page.getByRole("combobox", { name: "Filtrar por type" }).selectOption({
+      label: "Pesquisa de gases",
+    });
+    await expect(page.getByText(matchTitle)).toBeVisible();
+    await expect(page.getByText(otherTitle)).not.toBeVisible();
+
+    await page.getByRole("link", { name: "Calendário" }).click();
+    await expect(page).toHaveURL(/\/calendar\?type=/);
+    await expect(page.getByText(matchTitle)).toBeVisible();
+    await expect(page.getByText(otherTitle)).not.toBeVisible();
+  });
+
+  test("filtering to a type with no entries shows the empty state, not an error, on both views", async ({
+    page,
+  }) => {
+    // A freshly-inserted type is guaranteed to have zero entries, unlike a
+    // fixed seeded type name whose entry count could drift with real usage.
+    const client = await authedClient();
+    const { data: emptyType } = await client
+      .from("types")
+      .insert({ name: `e2e-review-empty-${Date.now()}`, color: "#000000" })
+      .select("id")
+      .single();
+
+    await login(page);
+    await page.goto(`/?type=${emptyType!.id}`);
+    await expect(page.getByText("Ainda não há tarefas.")).toBeVisible();
+
+    await page.goto(`/calendar?type=${emptyType!.id}`);
+    await expect(page.getByText("Sem tarefas neste período.")).toBeVisible();
+  });
+});
