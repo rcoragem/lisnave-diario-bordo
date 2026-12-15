@@ -93,13 +93,29 @@ test.describe("FILTER-01: type filter shared by list and calendar", () => {
   }) => {
     const matchTitle = `e2e-review-filter-match-${Date.now()}`;
     const otherTitle = `e2e-review-filter-other-${Date.now()}`;
-    await seedEntry(matchTitle, "Pesquisa de gases", new Date());
+    // The match side uses a freshly-created, exclusive type: a shared
+    // seeded type (e.g. "Pesquisa de gases") accumulates entries across
+    // every past run against this repo's real, never-reset Supabase
+    // project, which can overflow the calendar's month-view day cell into
+    // a "+N more" link and hide matchTitle behind it.
+    const matchTypeName = `e2e-review-filter-type-${Date.now()}`;
+    const client = await authedClient();
+    const { data: matchType } = await client
+      .from("types")
+      .insert({ name: matchTypeName, color: "#222222" })
+      .select("id")
+      .single();
+    await client.from("tasks").insert({
+      title: matchTitle,
+      type_id: matchType!.id,
+      occurred_at: new Date().toISOString(),
+    });
     await seedEntry(otherTitle, "Desconsignação", new Date());
 
     await login(page);
     await page.goto("/");
     await page.getByRole("combobox", { name: "Filtrar por type" }).selectOption({
-      label: "Pesquisa de gases",
+      label: matchTypeName,
     });
     await expect(page.getByText(matchTitle)).toBeVisible();
     await expect(page.getByText(otherTitle)).not.toBeVisible();
