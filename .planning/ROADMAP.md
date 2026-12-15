@@ -14,7 +14,7 @@ A single-user task log: login, record a completed task with a photo in seconds, 
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Login & Foundation** - User can securely log into the private app; data model and photo storage are wired and durable
-- [ ] **Phase 2: Record a Task** - User can manage types and create/edit/delete entries with compressed photos, in seconds
+- [x] **Phase 2: Record a Task** - User can manage types and create/edit/delete entries with compressed photos, in seconds
 - [ ] **Phase 3: Review Tasks** - User can review entries as a list or calendar, open full details, and filter by type
 
 ## Phase Details
@@ -67,7 +67,17 @@ Plans:
   4. User can create an entry with title, type, description, and date/time (prefilled to now, editable), attaching one or more photos that are compressed in the browser before upload
   5. User can edit or delete an existing entry afterward
 
-**Plans**: TBD
+**Plans**: 2 plans (all complete)
+
+Plans:
+**Wave 1**
+
+- [x] 02-01-PLAN.md — Types: seed defaults, editType, move to /types
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [x] 02-02-PLAN.md — Entry create/edit/delete, client-side compress/HEIC/upload, entries list, prod deploy + human sign-off
+
 **UI hint**: yes
 
 ### Phase 3: Review Tasks
@@ -84,7 +94,13 @@ Plans:
   4. User can open an entry from either view and see its full description and photos
   5. User can filter the list/calendar down to a single type
 
-**Plans**: TBD
+**Plans**: 1 plan (not started)
+
+Plans:
+**Wave 1**
+
+- [ ] 03-01-PLAN.md — Shared getEntries query, restyled list, calendar view, detail page, type filter
+
 **UI hint**: yes
 
 ## Progress
@@ -95,5 +111,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Login & Foundation | 4/4 | Complete | 2026-12-14 |
-| 2. Record a Task | 0/TBD | Not started | - |
-| 3. Review Tasks | 0/TBD | Not started | - |
+| 2. Record a Task | 2/2 | Complete | 2026-12-15 |
+| 3. Review Tasks | 0/1 | Planned | - |
