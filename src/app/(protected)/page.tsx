@@ -1,15 +1,13 @@
 import { requireSession } from "@/lib/supabase/require-session";
-import { createClient } from "@/lib/supabase/server";
 import { deleteEntry } from "./entries/entry-actions";
+import { getEntries } from "./entries/queries";
 import { Button } from "@/components/ui/button";
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: PageProps<"/">) {
   const claims = await requireSession();
-  const supabase = await createClient();
-  const { data: entries } = await supabase
-    .from("tasks")
-    .select("id, title, occurred_at, types(name, color)")
-    .order("occurred_at", { ascending: false });
+  const { type } = await searchParams;
+  const typeId = typeof type === "string" ? type : undefined;
+  const entries = await getEntries({ typeId });
 
   return (
     <div className="flex flex-col gap-4">
@@ -30,7 +28,7 @@ export default async function HomePage() {
       <section className="mt-6">
         <h2 className="text-xl font-semibold">Tarefas</h2>
 
-        {entries && entries.length > 0 ? (
+        {entries.length > 0 ? (
           <ul className="mt-4 flex flex-col gap-2">
             {entries.map((entry) => (
               <li key={entry.id} className="flex items-center gap-2">
@@ -38,7 +36,9 @@ export default async function HomePage() {
                   className="size-3 shrink-0 rounded-full"
                   style={{ backgroundColor: entry.types?.color }}
                 />
-                <span className="flex-1">{entry.title}</span>
+                <a href={`/entries/${entry.id}`} className="flex-1">
+                  {entry.title}
+                </a>
                 <a href={`/entries/${entry.id}/edit`} className="text-sm underline">
                   Editar
                 </a>
