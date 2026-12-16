@@ -7,6 +7,7 @@ import {
   CalendarDays,
   ClipboardList,
   HardHat,
+  History,
   ListChecks,
   ShieldCheck,
   Tags,
@@ -40,12 +41,16 @@ const navManage = [{ title: "Types", href: "/types", icon: Tags }];
 
 const navAdmin = [{ title: "Utilizadores", href: "/admin", icon: ShieldCheck }];
 
+const navSuperadmin = [{ title: "Auditoria", href: "/admin/auditoria", icon: History }];
+
 export function AppSidebar({
   isAdmin,
+  isSuperadmin,
   email,
   role,
 }: {
   isAdmin: boolean;
+  isSuperadmin: boolean;
   email: string;
   role: string;
 }) {
@@ -101,6 +106,7 @@ export function AppSidebar({
         {renderGroup("QAS", navRegistos)}
         {renderGroup("Gestão", navManage)}
         {isAdmin ? renderGroup("Admin", navAdmin) : null}
+        {isSuperadmin ? renderGroup("Superadmin", navSuperadmin) : null}
       </SidebarContent>
       <SidebarFooter>
         <NavUser email={email} role={role} />
