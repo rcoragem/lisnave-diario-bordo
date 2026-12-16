@@ -8,8 +8,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Diário de Bordo",
-  description: "Diário de Bordo",
+  title: "Diário do Técnico",
+  description: "Diário do Técnico",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

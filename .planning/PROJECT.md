@@ -1,4 +1,4 @@
-# Diário de Bordo (Lisnave)
+# Diário do Técnico (Lisnave)
 
 ## What This Is
 

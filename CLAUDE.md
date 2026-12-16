@@ -1,7 +1,7 @@
 <!-- GSD:project-start source:PROJECT.md -->
 ## Project
 
-**Diário de Bordo (Lisnave)**
+**Diário do Técnico (Lisnave)**
 
 POC para registar tarefas realizadas. O utilizador adiciona tarefas (título, tipo, fotos, descrição, data/hora) através de um formulário, e vê-las numa lista ou num calendário (cada tarefa colorida pelo seu tipo). Uso pessoal, atrás de login.
 

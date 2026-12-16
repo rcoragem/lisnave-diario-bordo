@@ -18,7 +18,7 @@ export function LoginForm({ next }: { next: string }) {
     <Card className="p-6 xl:p-8">
       <CardContent className="flex flex-col gap-4 px-0">
         <h1 className="text-[28px] font-semibold leading-tight">
-          Diário de Bordo
+          Diário do Técnico
         </h1>
         <form action={formAction} className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">

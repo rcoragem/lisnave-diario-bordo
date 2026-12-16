@@ -1,8 +1,8 @@
-# Diário de Bordo
+# Diário do Técnico
 
 POC para registar tarefas realizadas (título, tipo, fotos, descrição, data/hora), consultáveis numa lista e num calendário. Uso pessoal, atrás de login (utilizador fixo).
 
-**Produção:** https://lisnave-diario-bordo.vercel.app
+**Produção:** https://lisnave-diario-do-tecnico.vercel.app
 
 ## Pré-requisitos
 
