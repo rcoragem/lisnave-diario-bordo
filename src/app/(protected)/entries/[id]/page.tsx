@@ -8,15 +8,17 @@ import { PhotoGallery } from "../photo-gallery";
 export default async function EntryDetailPage({
   params,
 }: PageProps<"/entries/[id]">) {
-  const claims = await requireSession();
   const { id } = await params;
   const supabase = await createClient();
 
-  const { data: entry } = await supabase
-    .from("tasks")
-    .select("id, title, description, occurred_at, photo_paths, user_id, types(name, color)")
-    .eq("id", id)
-    .single();
+  const [claims, { data: entry }] = await Promise.all([
+    requireSession(),
+    supabase
+      .from("tasks")
+      .select("id, title, description, occurred_at, photo_paths, user_id, types(name, color)")
+      .eq("id", id)
+      .single(),
+  ]);
 
   if (!entry) notFound();
 

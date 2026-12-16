@@ -3,9 +3,11 @@ import { createClient } from "@/lib/supabase/server";
 import { EntryForm } from "../entry-form";
 
 export default async function NewEntryPage() {
-  await requireSession();
   const supabase = await createClient();
-  const { data: types } = await supabase.from("types").select("id, name, color").order("name");
+  const [, { data: types }] = await Promise.all([
+    requireSession(),
+    supabase.from("types").select("id, name, color").order("name"),
+  ]);
 
   return (
     <div className="flex flex-col gap-4">

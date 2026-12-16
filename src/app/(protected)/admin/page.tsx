@@ -21,24 +21,22 @@ import {
 
 export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const claims = await requireSession();
-  const profile = await getProfile(claims.sub as string);
+  const [profile, { as, type, view }] = await Promise.all([
+    getProfile(claims.sub as string),
+    searchParams,
+  ]);
   if (profile?.role !== "admin") redirect("/");
 
-  const supabase = await createClient();
-  const { data: users } = await supabase
-    .from("profiles")
-    .select("user_id, email, role")
-    .order("email");
-
-  const { as, type, view } = await searchParams;
   const selectedUserId = typeof as === "string" ? as : undefined;
   const typeId = typeof type === "string" ? type : undefined;
   const calendarView = view === "calendar";
 
-  const entries = selectedUserId
-    ? await getEntries({ userId: selectedUserId, typeId })
-    : [];
-  const { data: types } = await supabase.from("types").select("id, name").order("name");
+  const supabase = await createClient();
+  const [{ data: users }, { data: types }, entries] = await Promise.all([
+    supabase.from("profiles").select("user_id, email, role").order("email"),
+    supabase.from("types").select("id, name").order("name"),
+    selectedUserId ? getEntries({ userId: selectedUserId, typeId }) : Promise.resolve([]),
+  ]);
 
   const baseParams = new URLSearchParams();
   if (selectedUserId) baseParams.set("as", selectedUserId);

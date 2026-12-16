@@ -13,12 +13,11 @@ import {
 } from "@/components/ui/table";
 
 export default async function TypesPage() {
-  await requireSession();
   const supabase = await createClient();
-  const { data: types } = await supabase
-    .from("types")
-    .select("id, name, color")
-    .order("name");
+  const [, { data: types }] = await Promise.all([
+    requireSession(),
+    supabase.from("types").select("id, name, color").order("name"),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">

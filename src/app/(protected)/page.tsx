@@ -21,9 +21,11 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const claims = await requireSession();
   const { type } = await searchParams;
   const typeId = typeof type === "string" ? type : undefined;
-  const entries = await getEntries({ userId: claims.sub as string, typeId });
   const supabase = await createClient();
-  const { data: types } = await supabase.from("types").select("id, name").order("name");
+  const [entries, { data: types }] = await Promise.all([
+    getEntries({ userId: claims.sub as string, typeId }),
+    supabase.from("types").select("id, name").order("name"),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">

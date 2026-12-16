@@ -6,15 +6,18 @@ import { EntryForm } from "../../entry-form";
 export default async function EditEntryPage({
   params,
 }: PageProps<"/entries/[id]/edit">) {
-  const claims = await requireSession();
   const { id } = await params;
   const supabase = await createClient();
 
-  const { data: entry } = await supabase
-    .from("tasks")
-    .select("id, title, type_id, description, occurred_at, photo_paths, user_id")
-    .eq("id", id)
-    .single();
+  const [claims, { data: entry }, { data: types }] = await Promise.all([
+    requireSession(),
+    supabase
+      .from("tasks")
+      .select("id, title, type_id, description, occurred_at, photo_paths, user_id")
+      .eq("id", id)
+      .single(),
+    supabase.from("types").select("id, name, color").order("name"),
+  ]);
 
   if (!entry) notFound();
   // RLS lets an admin read any tecnico's task (so the admin view can show
@@ -22,8 +25,6 @@ export default async function EditEntryPage({
   // the read-only detail page instead of a form whose save would silently
   // affect zero rows under RLS.
   if (entry.user_id !== claims.sub) redirect(`/entries/${id}`);
-
-  const { data: types } = await supabase.from("types").select("id, name, color").order("name");
 
   const existingPhotos = await Promise.all(
     entry.photo_paths.map(async (path) => {
