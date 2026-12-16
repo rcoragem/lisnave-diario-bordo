@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:e2e": "playwright test",
+    "test:unit": "node --test src/lib/format-date.test.ts",
     "check:auth-guard": "node scripts/check-auth-guard.mjs"
   },
   "dependencies": {

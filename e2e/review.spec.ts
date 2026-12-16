@@ -3,6 +3,18 @@ import { login, authedClient } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
+test.afterAll(async () => {
+  // This spec creates its own types (e2e-review-type-*, -filter-type-*,
+  // -empty-*) on top of the tasks every "e2e-*" spec creates, and it must
+  // clean up even when run on its own -- past runs' leftovers are what
+  // caused the calendar month-view "+N more" overflow two rulings above
+  // had to work around. Tasks first: a type can't be deleted while a
+  // task still references it.
+  const authed = await authedClient();
+  await authed.from("tasks").delete().like("title", "e2e-review-%");
+  await authed.from("types").delete().like("name", "e2e-review-%");
+});
+
 async function seedEntry(title: string, typeName: string, occurredAt: Date) {
   const client = await authedClient();
   const { data: type } = await client
@@ -64,7 +76,19 @@ test.describe("LIST-01/DETAIL-01: list row opens detail", () => {
 });
 
 test.describe("CAL-01/CAL-02: calendar shows the same entries as the list", () => {
-  test("an entry created on / also shows on /calendar, on its local day", async ({ page }) => {
+  // Pacific/Kiritimati (UTC+14) is about as far from Europe/Lisbon as a
+  // real IANA zone gets. The calendar must place an entry on the day the
+  // single, Lisbon-based user meant (toLisbonWallClockDate), never on
+  // whatever day the viewing browser's own clock happens to compute --
+  // this is what actually exercises that, unlike asserting with the
+  // test runner and the app in the same TZ (this repo's host machine is
+  // itself Europe/Lisbon, which would hide a timezone-reinterpretation
+  // bug completely).
+  test.use({ timezoneId: "Pacific/Kiritimati" });
+
+  test("an entry created on / also shows on /calendar, on its Lisbon-local day, even in a browser set to a far-away timezone", async ({
+    page,
+  }) => {
     const title = `e2e-review-cal-${Date.now()}`;
     const lateNight = new Date();
     lateNight.setHours(23, 30, 0, 0);
@@ -72,8 +96,22 @@ test.describe("CAL-01/CAL-02: calendar shows the same entries as the list", () =
     await login(page);
     await page.goto(`/?type=${typeId}`);
     await expect(page.getByText(title)).toBeVisible();
+
     await page.goto(`/calendar?type=${typeId}`);
     await expect(page.getByText(title)).toBeVisible();
+
+    // The calendar's "today" highlight (getNow) must be Lisbon's actual
+    // current day, not the viewing browser's -- react-big-calendar pads
+    // its month grid with the adjacent months' trailing/leading days, so
+    // checking the event is merely absent from the Anterior/Seguinte
+    // month isn't reliable (today can legitimately appear there too, as
+    // padding); the "today" cell's own day number is a direct, stable
+    // check of the getNow fix instead.
+    const lisbonDay = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Europe/Lisbon",
+      day: "numeric",
+    }).format(new Date());
+    await expect(page.locator(".rbc-now")).toContainText(lisbonDay);
   });
 
   test("clicking an event on /calendar opens its detail page", async ({ page }) => {

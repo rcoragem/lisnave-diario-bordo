@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { format } from "date-fns";
+import { formatOccurredAt } from "@/lib/format-date";
 import { requireSession } from "@/lib/supabase/require-session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -37,7 +37,7 @@ export default async function EntryDetailPage({
         />
         <span>{entry.types?.name}</span>
         <span>·</span>
-        <span>{format(new Date(entry.occurred_at), "dd/MM/yyyy HH:mm")}</span>
+        <span>{formatOccurredAt(entry.occurred_at)}</span>
       </div>
 
       {entry.description ? (

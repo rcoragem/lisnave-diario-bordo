@@ -5,6 +5,7 @@ import { Calendar, dateFnsLocalizer } from "react-big-calendar";
 import { format, parse, startOfWeek, getDay } from "date-fns";
 import { pt } from "date-fns/locale";
 import { useRouter } from "next/navigation";
+import { toLisbonWallClockDate } from "@/lib/format-date";
 import type { EntrySummary } from "../entries/queries";
 
 const localizer = dateFnsLocalizer({
@@ -17,14 +18,17 @@ const localizer = dateFnsLocalizer({
 
 export function CalendarView({ entries }: { entries: EntrySummary[] }) {
   const router = useRouter();
-  const events = entries.map((entry) => ({
-    id: entry.id,
-    title: entry.title,
-    start: new Date(entry.occurred_at),
-    end: new Date(entry.occurred_at),
-    allDay: true,
-    color: entry.types?.color ?? "#64748b",
-  }));
+  const events = entries.map((entry) => {
+    const start = toLisbonWallClockDate(entry.occurred_at);
+    return {
+      id: entry.id,
+      title: entry.title,
+      start,
+      end: start,
+      allDay: true,
+      color: entry.types?.color ?? "#64748b",
+    };
+  });
 
   return (
     <Calendar
@@ -33,6 +37,7 @@ export function CalendarView({ entries }: { entries: EntrySummary[] }) {
       events={events}
       views={["month"]}
       defaultView="month"
+      getNow={() => toLisbonWallClockDate(new Date().toISOString())}
       style={{ height: 600 }}
       eventPropGetter={(event) => ({
         style: { backgroundColor: event.color, color: "#fff" },

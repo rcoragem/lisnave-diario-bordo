@@ -2,7 +2,7 @@ import { requireSession } from "@/lib/supabase/require-session";
 import { createClient } from "@/lib/supabase/server";
 import { getEntries } from "../entries/queries";
 import { TypeFilter } from "../entries/type-filter";
-import { CalendarView } from "./calendar-view";
+import { CalendarViewClient } from "./calendar-view-client";
 
 export default async function CalendarPage({
   searchParams,
@@ -21,7 +21,7 @@ export default async function CalendarPage({
         <TypeFilter types={types ?? []} selected={typeId} />
       </div>
       {entries.length > 0 ? (
-        <CalendarView entries={entries} />
+        <CalendarViewClient entries={entries} />
       ) : (
         <p className="text-sm text-muted-foreground">Sem tarefas neste período.</p>
       )}
