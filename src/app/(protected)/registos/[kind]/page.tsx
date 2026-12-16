@@ -66,22 +66,22 @@ export default async function RegistoListPage({
       <RegistoFilters sectors={sectors} years={years} selected={filters} />
 
       {entries.length > 0 ? (
-        <div className="overflow-x-auto rounded-lg border">
-          <Table>
+        <div className="rounded-lg border">
+          <Table className="table-fixed">
             <TableHeader>
               <TableRow>
-                <TableHead>Nº</TableHead>
-                <TableHead>Data</TableHead>
-                <TableHead>Técnico</TableHead>
-                <TableHead>Setor</TableHead>
-                <TableHead>Local</TableHead>
-                <TableHead>Estado</TableHead>
+                <TableHead className="w-20">Nº</TableHead>
+                <TableHead className="w-24">Data</TableHead>
+                <TableHead className="w-[18%]">Técnico</TableHead>
+                <TableHead className="w-[18%]">Setor</TableHead>
+                <TableHead className="w-auto">Local</TableHead>
+                <TableHead className="w-28">Estado</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {entries.map((entry) => (
                 <TableRow key={entry.id}>
-                  <TableCell>
+                  <TableCell className="truncate">
                     <Link
                       href={`/registos/${kind}/${entry.id}`}
                       className="font-medium hover:underline"
@@ -89,12 +89,19 @@ export default async function RegistoListPage({
                       {entry.entry_number}
                     </Link>
                   </TableCell>
-                  <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
+                  <TableCell className="text-sm text-muted-foreground">
                     {new Date(entry.started_at).toLocaleDateString("pt-PT")}
                   </TableCell>
-                  <TableCell className="text-sm">{entry.technician}</TableCell>
-                  <TableCell className="text-sm">{entry.sector}</TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
+                  <TableCell className="truncate text-sm" title={entry.technician}>
+                    {entry.technician}
+                  </TableCell>
+                  <TableCell className="truncate text-sm" title={entry.sector}>
+                    {entry.sector}
+                  </TableCell>
+                  <TableCell
+                    className="truncate text-sm text-muted-foreground"
+                    title={entry.location ?? undefined}
+                  >
                     {entry.location ?? "—"}
                   </TableCell>
                   <TableCell>
