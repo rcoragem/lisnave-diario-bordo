@@ -59,27 +59,15 @@ export async function deleteType(
   const id = z.uuid().parse(formData.get("id"));
   const supabase = await createClient();
 
-  // types.id is `on delete restrict` from tasks.type_id -- a hard delete
-  // of the type must take its tasks (and their photos) with it first. RLS
-  // only lets this delete the caller's own tasks, so if another tecnico
-  // still has a task under this (shared, cross-user) type, the type
-  // delete below hits the FK restrict and fails -- reported, not silent.
-  const { data: tasks } = await supabase.from("tasks").select("photo_paths").eq("type_id", id);
-
-  const photoPaths = (tasks ?? []).flatMap((task) => task.photo_paths ?? []);
-  if (photoPaths.length > 0) {
-    await supabase.storage.from("photos").remove(photoPaths);
-  }
-  if (tasks && tasks.length > 0) {
-    await supabase.from("tasks").delete().eq("type_id", id);
-  }
-
-  const { error } = await supabase.from("types").delete().eq("id", id);
+  // Soft delete: the type row stays (so tasks already tagged with it keep
+  // showing its name/color) and just stops being offered for new/edited
+  // tasks -- no more need to touch (let alone cascade-delete) any tasks.
+  const { error } = await supabase
+    .from("types")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", id);
   if (error) {
-    return {
-      ok: false,
-      error: "Não é possível apagar: outras pessoas ainda têm tarefas deste type.",
-    };
+    return { ok: false, error: "Não foi possível apagar. Tente novamente." };
   }
 
   revalidatePath("/types");

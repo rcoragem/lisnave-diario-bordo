@@ -17,6 +17,7 @@ export default async function EntryDetailPage({
       .from("tasks")
       .select("id, title, description, occurred_at, photo_paths, user_id, types(name, color)")
       .eq("id", id)
+      .is("deleted_at", null)
       .single(),
   ]);
 

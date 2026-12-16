@@ -42,6 +42,7 @@ export async function getEntries(
   let query = supabase
     .from(KINDS[kind].entryTable)
     .select(SUMMARY_COLUMNS)
+    .is("deleted_at", null)
     .order("started_at", { ascending: false });
 
   if (filters.status) query = query.eq("status", filters.status);
@@ -63,6 +64,7 @@ export async function getEntry(kind: Kind, id: string): Promise<EntryDetail | nu
     .from(KINDS[kind].entryTable)
     .select(DETAIL_COLUMNS)
     .eq("id", id)
+    .is("deleted_at", null)
     .single();
   return data ?? null;
 }
@@ -95,7 +97,10 @@ export async function getFilterOptions(
   kind: Kind,
 ): Promise<{ sectors: string[]; years: number[] }> {
   const supabase = await createClient();
-  const { data } = await supabase.from(KINDS[kind].entryTable).select("sector, started_at");
+  const { data } = await supabase
+    .from(KINDS[kind].entryTable)
+    .select("sector, started_at")
+    .is("deleted_at", null);
   const sectors = Array.from(new Set((data ?? []).map((r) => r.sector))).sort();
   const years = Array.from(
     new Set((data ?? []).map((r) => new Date(r.started_at).getFullYear())),
@@ -109,6 +114,7 @@ export async function getNextEntryNumber(kind: Kind): Promise<string> {
   const { count } = await supabase
     .from(KINDS[kind].entryTable)
     .select("id", { count: "exact", head: true })
+    .is("deleted_at", null)
     .gte("started_at", `${year}-01-01`)
     .lt("started_at", `${year + 1}-01-01`);
   const next = (count ?? 0) + 1;
@@ -117,7 +123,10 @@ export async function getNextEntryNumber(kind: Kind): Promise<string> {
 
 export async function getStats(kind: Kind) {
   const supabase = await createClient();
-  const { data } = await supabase.from(KINDS[kind].entryTable).select("status, sector, started_at");
+  const { data } = await supabase
+    .from(KINDS[kind].entryTable)
+    .select("status, sector, started_at")
+    .is("deleted_at", null);
   const rows = data ?? [];
 
   const byStatus = new Map<string, number>();

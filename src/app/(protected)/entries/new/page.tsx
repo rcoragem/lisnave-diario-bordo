@@ -6,7 +6,7 @@ export default async function NewEntryPage() {
   const supabase = await createClient();
   const [, { data: types }] = await Promise.all([
     requireSession(),
-    supabase.from("types").select("id, name, color").order("name"),
+    supabase.from("types").select("id, name, color").is("deleted_at", null).order("name"),
   ]);
 
   return (

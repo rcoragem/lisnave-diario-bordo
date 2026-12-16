@@ -17,6 +17,7 @@ export async function getEntries(opts: {
     .from("tasks")
     .select("id, title, occurred_at, type_id, types(name, color)")
     .eq("user_id", opts.userId)
+    .is("deleted_at", null)
     .order("occurred_at", { ascending: false });
   if (opts.typeId) {
     query = query.eq("type_id", opts.typeId);

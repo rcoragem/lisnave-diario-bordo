@@ -15,8 +15,9 @@ export default async function EditEntryPage({
       .from("tasks")
       .select("id, title, type_id, description, occurred_at, photo_paths, user_id")
       .eq("id", id)
+      .is("deleted_at", null)
       .single(),
-    supabase.from("types").select("id, name, color").order("name"),
+    supabase.from("types").select("id, name, color").is("deleted_at", null).order("name"),
   ]);
 
   if (!entry) notFound();

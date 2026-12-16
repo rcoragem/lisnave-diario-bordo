@@ -128,16 +128,13 @@ export async function deleteEntry(formData: FormData): Promise<void> {
   const kind = kindSchema.parse(formData.get("kind"));
   const id = z.uuid().parse(formData.get("id"));
   const supabase = await createClient();
-  const { data, error } = await supabase
+  // Soft delete: the row (and its photos) stay in place for recovery via
+  // SQL if needed; the app just stops showing it (every query filters
+  // deleted_at is null).
+  await supabase
     .from(KINDS[kind].entryTable)
-    .delete()
-    .eq("id", id)
-    .select("photo_paths")
-    .single();
-
-  if (!error && data?.photo_paths?.length) {
-    await supabase.storage.from("registos-photos").remove(data.photo_paths);
-  }
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", id);
 
   revalidatePath(`/registos/${kind}`);
   redirect(`/registos/${kind}`);

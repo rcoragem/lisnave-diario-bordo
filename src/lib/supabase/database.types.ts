@@ -28,10 +28,45 @@ export type Database = {
   };
   public: {
     Tables: {
+      audit_log: {
+        Row: {
+          action: string;
+          changed_at: string;
+          changed_by: string | null;
+          id: string;
+          new_data: Json | null;
+          old_data: Json | null;
+          record_id: string | null;
+          table_name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          changed_at?: string;
+          changed_by?: string | null;
+          id?: string;
+          new_data?: Json | null;
+          old_data?: Json | null;
+          record_id?: string | null;
+          table_name: string;
+        };
+        Update: {
+          action?: string;
+          changed_at?: string;
+          changed_by?: string | null;
+          id?: string;
+          new_data?: Json | null;
+          old_data?: Json | null;
+          record_id?: string | null;
+          table_name?: string;
+        };
+        Relationships: [];
+      };
       om_entries: {
         Row: {
           created_at: string;
           created_by_user_id: string | null;
+          deleted_at: string | null;
           description: string;
           entry_number: string;
           equipment: string | null;
@@ -51,6 +86,7 @@ export type Database = {
         Insert: {
           created_at?: string;
           created_by_user_id?: string | null;
+          deleted_at?: string | null;
           description: string;
           entry_number: string;
           equipment?: string | null;
@@ -69,6 +105,7 @@ export type Database = {
         Update: {
           created_at?: string;
           created_by_user_id?: string | null;
+          deleted_at?: string | null;
           description?: string;
           entry_number?: string;
           equipment?: string | null;
@@ -148,6 +185,7 @@ export type Database = {
         Row: {
           created_at: string;
           created_by_user_id: string | null;
+          deleted_at: string | null;
           description: string;
           entry_number: string;
           equipment: string | null;
@@ -167,6 +205,7 @@ export type Database = {
         Insert: {
           created_at?: string;
           created_by_user_id?: string | null;
+          deleted_at?: string | null;
           description: string;
           entry_number: string;
           equipment?: string | null;
@@ -185,6 +224,7 @@ export type Database = {
         Update: {
           created_at?: string;
           created_by_user_id?: string | null;
+          deleted_at?: string | null;
           description?: string;
           entry_number?: string;
           equipment?: string | null;
@@ -241,6 +281,7 @@ export type Database = {
       tasks: {
         Row: {
           created_at: string;
+          deleted_at: string | null;
           description: string;
           id: string;
           occurred_at: string;
@@ -253,6 +294,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          deleted_at?: string | null;
           description?: string;
           id?: string;
           occurred_at?: string;
@@ -264,6 +306,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          deleted_at?: string | null;
           description?: string;
           id?: string;
           occurred_at?: string;
@@ -287,6 +330,7 @@ export type Database = {
         Row: {
           color: string;
           created_at: string;
+          deleted_at: string | null;
           id: string;
           name: string;
         };
@@ -294,12 +338,14 @@ export type Database = {
         Insert: {
           color: string;
           created_at?: string;
+          deleted_at?: string | null;
           id?: string;
           name: string;
         };
         Update: {
           color?: string;
           created_at?: string;
+          deleted_at?: string | null;
           id?: string;
           name?: string;
         };
@@ -311,6 +357,7 @@ export type Database = {
     };
     Functions: {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_superadmin: { Args: Record<PropertyKey, never>; Returns: boolean };
     };
     Enums: {
       user_role: "admin" | "tecnico";

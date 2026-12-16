@@ -32,7 +32,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const supabase = await createClient();
   const [entries, { data: types }, { data: users }] = await Promise.all([
     getEntries({ userId: selectedUserId, typeId }),
-    supabase.from("types").select("id, name").order("name"),
+    supabase.from("types").select("id, name").is("deleted_at", null).order("name"),
     isAdmin
       ? supabase.from("profiles").select("user_id, email").order("email")
       : Promise.resolve({ data: null }),
