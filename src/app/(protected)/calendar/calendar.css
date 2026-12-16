@@ -1,0 +1,73 @@
+@reference "../../globals.css";
+
+.rbc-calendar {
+  @apply font-sans text-foreground;
+}
+
+.rbc-month-view {
+  @apply rounded-none border-0;
+}
+
+.rbc-month-row {
+  @apply border-t-0;
+}
+
+.rbc-month-row + .rbc-month-row {
+  @apply border-t border-border;
+}
+
+.rbc-header {
+  @apply border-border bg-transparent px-2 py-2 text-xs font-medium tracking-wide text-muted-foreground uppercase;
+}
+
+.rbc-header + .rbc-header {
+  @apply border-l border-border;
+}
+
+.rbc-day-bg + .rbc-day-bg {
+  @apply border-l border-border;
+}
+
+.rbc-off-range-bg {
+  @apply bg-muted/40;
+}
+
+.rbc-off-range {
+  @apply text-muted-foreground/50;
+}
+
+.rbc-today {
+  background-color: color-mix(in oklch, var(--primary) 8%, transparent);
+}
+
+.rbc-date-cell {
+  @apply p-1.5 text-right text-sm;
+}
+
+.rbc-button-link {
+  @apply text-foreground;
+}
+
+.rbc-off-range .rbc-button-link {
+  @apply text-muted-foreground/50;
+}
+
+.rbc-event {
+  @apply rounded-md border-0 px-1.5 py-0.5 text-xs font-medium shadow-none;
+}
+
+.rbc-event.rbc-selected {
+  @apply shadow-none ring-2 ring-ring ring-offset-1 ring-offset-background;
+}
+
+.rbc-show-more {
+  @apply text-xs font-medium text-primary hover:text-primary/80;
+}
+
+.rbc-overlay {
+  @apply rounded-md border border-border bg-popover p-2 text-popover-foreground shadow-md;
+}
+
+.rbc-overlay-header {
+  @apply mb-1 border-b border-border pb-1 text-sm font-medium;
+}

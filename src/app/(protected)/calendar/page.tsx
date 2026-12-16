@@ -15,15 +15,22 @@ export default async function CalendarPage({
   const { data: types } = await supabase.from("types").select("id, name").order("name");
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Calendário</h1>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Calendário</h1>
+          <p className="text-sm text-muted-foreground">
+            Tarefas organizadas por dia, coloridas pelo seu type.
+          </p>
+        </div>
         <TypeFilter types={types ?? []} selected={typeId} />
       </div>
       {entries.length > 0 ? (
         <CalendarViewClient entries={entries} />
       ) : (
-        <p className="text-sm text-muted-foreground">Sem tarefas neste período.</p>
+        <div className="flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed py-16 text-center">
+          <p className="text-sm text-muted-foreground">Sem tarefas neste período.</p>
+        </div>
       )}
     </div>
   );
