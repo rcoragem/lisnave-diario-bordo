@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requireSession } from "@/lib/supabase/require-session";
 import { createClient } from "@/lib/supabase/server";
 import { EntryForm } from "../../entry-form";
@@ -6,17 +6,22 @@ import { EntryForm } from "../../entry-form";
 export default async function EditEntryPage({
   params,
 }: PageProps<"/entries/[id]/edit">) {
-  await requireSession();
+  const claims = await requireSession();
   const { id } = await params;
   const supabase = await createClient();
 
   const { data: entry } = await supabase
     .from("tasks")
-    .select("id, title, type_id, description, occurred_at, photo_paths")
+    .select("id, title, type_id, description, occurred_at, photo_paths, user_id")
     .eq("id", id)
     .single();
 
   if (!entry) notFound();
+  // RLS lets an admin read any tecnico's task (so the admin view can show
+  // it), but editing stays owner-only -- send a non-owner straight back to
+  // the read-only detail page instead of a form whose save would silently
+  // affect zero rows under RLS.
+  if (entry.user_id !== claims.sub) redirect(`/entries/${id}`);
 
   const { data: types } = await supabase.from("types").select("id, name, color").order("name");
 

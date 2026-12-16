@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Static gate (D-02/AUTH-04): every 'use server' module (except the two auth
+// Static gate (D-02/AUTH-04): every 'use server' module (except the auth
 // entry points) and every protected page/layout must call requireSession().
 // No file may call the insecure getSession() API. Run via `npm run check:auth-guard`.
 
@@ -7,7 +7,11 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const SRC_DIR = "src";
-const ALLOWLIST = new Set(["src/app/login/actions.ts", "src/app/auth/actions.ts"]);
+const ALLOWLIST = new Set([
+  "src/app/login/actions.ts",
+  "src/app/register/actions.ts",
+  "src/app/auth/actions.ts",
+]);
 
 function toPosix(p) {
   return p.split("\\").join("/");

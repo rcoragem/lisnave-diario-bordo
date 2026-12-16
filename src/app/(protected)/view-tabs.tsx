@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 
-export function ViewTabs() {
+export function ViewTabs({ isAdmin = false }: { isAdmin?: boolean }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const qs = searchParams.toString();
@@ -11,6 +11,9 @@ export function ViewTabs() {
   const tabs = [
     { href: `/${suffix}`, label: "Lista", active: pathname === "/" },
     { href: `/calendar${suffix}`, label: "Calendário", active: pathname === "/calendar" },
+    ...(isAdmin
+      ? [{ href: "/admin", label: "Admin", active: pathname === "/admin" }]
+      : []),
   ];
 
   return (

@@ -8,13 +8,13 @@ import { PhotoGallery } from "../photo-gallery";
 export default async function EntryDetailPage({
   params,
 }: PageProps<"/entries/[id]">) {
-  await requireSession();
+  const claims = await requireSession();
   const { id } = await params;
   const supabase = await createClient();
 
   const { data: entry } = await supabase
     .from("tasks")
-    .select("id, title, description, occurred_at, photo_paths, types(name, color)")
+    .select("id, title, description, occurred_at, photo_paths, user_id, types(name, color)")
     .eq("id", id)
     .single();
 
@@ -53,9 +53,11 @@ export default async function EntryDetailPage({
       <PhotoGallery photos={photos} />
 
       <div className="flex items-center gap-4">
-        <a href={`/entries/${entry.id}/edit`} className="text-sm underline">
-          Editar
-        </a>
+        {entry.user_id === claims.sub ? (
+          <a href={`/entries/${entry.id}/edit`} className="text-sm underline">
+            Editar
+          </a>
+        ) : null}
         <Link href="/" className="text-sm underline">
           Voltar à lista
         </Link>

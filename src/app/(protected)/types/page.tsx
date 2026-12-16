@@ -2,6 +2,7 @@ import { requireSession } from "@/lib/supabase/require-session";
 import { createClient } from "@/lib/supabase/server";
 import { AddTypeForm } from "./add-type-form";
 import { EditTypeForm } from "./edit-type-form";
+import { DeleteTypeButton } from "./delete-type-button";
 
 export default async function TypesPage() {
   await requireSession();
@@ -23,6 +24,7 @@ export default async function TypesPage() {
               style={{ backgroundColor: type.color }}
             />
             <EditTypeForm id={type.id} name={type.name} color={type.color} />
+            <DeleteTypeButton id={type.id} />
           </li>
         ))}
       </ul>

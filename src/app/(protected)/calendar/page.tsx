@@ -7,10 +7,10 @@ import { CalendarViewClient } from "./calendar-view-client";
 export default async function CalendarPage({
   searchParams,
 }: PageProps<"/calendar">) {
-  await requireSession();
+  const claims = await requireSession();
   const { type } = await searchParams;
   const typeId = typeof type === "string" ? type : undefined;
-  const entries = await getEntries({ typeId });
+  const entries = await getEntries({ userId: claims.sub as string, typeId });
   const supabase = await createClient();
   const { data: types } = await supabase.from("types").select("id, name").order("name");
 

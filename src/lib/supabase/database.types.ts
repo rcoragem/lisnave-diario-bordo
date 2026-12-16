@@ -28,6 +28,28 @@ export type Database = {
   };
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          created_at: string;
+          email: string;
+          role: Database["public"]["Enums"]["user_role"];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email: string;
+          role?: Database["public"]["Enums"]["user_role"];
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          email?: string;
+          role?: Database["public"]["Enums"]["user_role"];
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       tasks: {
         Row: {
           created_at: string;
@@ -38,6 +60,7 @@ export type Database = {
           title: string;
           type_id: string;
           updated_at: string;
+          user_id: string;
         };
         ComputedFields: never;
         Insert: {
@@ -49,6 +72,7 @@ export type Database = {
           title: string;
           type_id: string;
           updated_at?: string;
+          user_id?: string;
         };
         Update: {
           created_at?: string;
@@ -59,6 +83,7 @@ export type Database = {
           title?: string;
           type_id?: string;
           updated_at?: string;
+          user_id?: string;
         };
         Relationships: [
           {
@@ -97,10 +122,13 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      is_admin: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
     };
     Enums: {
-      [_ in never]: never;
+      user_role: "admin" | "tecnico";
     };
     CompositeTypes: {
       [_ in never]: never;

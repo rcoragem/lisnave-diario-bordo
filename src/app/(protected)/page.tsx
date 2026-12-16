@@ -10,7 +10,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const claims = await requireSession();
   const { type } = await searchParams;
   const typeId = typeof type === "string" ? type : undefined;
-  const entries = await getEntries({ typeId });
+  const entries = await getEntries({ userId: claims.sub as string, typeId });
   const supabase = await createClient();
   const { data: types } = await supabase.from("types").select("id, name").order("name");
 

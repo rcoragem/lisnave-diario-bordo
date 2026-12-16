@@ -48,6 +48,46 @@ export async function createType(
   return { ok: true, error: null };
 }
 
+export type DeleteTypeState = { error: string | null; ok: boolean };
+
+export async function deleteType(
+  _prev: DeleteTypeState,
+  formData: FormData,
+): Promise<DeleteTypeState> {
+  await requireSession();
+
+  const id = z.uuid().parse(formData.get("id"));
+  const supabase = await createClient();
+
+  // types.id is `on delete restrict` from tasks.type_id -- a hard delete
+  // of the type must take its tasks (and their photos) with it first. RLS
+  // only lets this delete the caller's own tasks, so if another tecnico
+  // still has a task under this (shared, cross-user) type, the type
+  // delete below hits the FK restrict and fails -- reported, not silent.
+  const { data: tasks } = await supabase.from("tasks").select("photo_paths").eq("type_id", id);
+
+  const photoPaths = (tasks ?? []).flatMap((task) => task.photo_paths ?? []);
+  if (photoPaths.length > 0) {
+    await supabase.storage.from("photos").remove(photoPaths);
+  }
+  if (tasks && tasks.length > 0) {
+    await supabase.from("tasks").delete().eq("type_id", id);
+  }
+
+  const { error } = await supabase.from("types").delete().eq("id", id);
+  if (error) {
+    return {
+      ok: false,
+      error: "Não é possível apagar: outras pessoas ainda têm tarefas deste type.",
+    };
+  }
+
+  revalidatePath("/types");
+  revalidatePath("/");
+  revalidatePath("/calendar");
+  return { ok: true, error: null };
+}
+
 export async function editType(
   _prev: EditTypeState,
   formData: FormData,
