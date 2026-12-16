@@ -1,0 +1,115 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { BarChart3, Plus } from "lucide-react";
+import { requireSession } from "@/lib/supabase/require-session";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { isKind, KINDS } from "../shared";
+import { getEntries, getFilterOptions } from "../queries";
+import { StatusBadge } from "../status-badge";
+import { RegistoFilters } from "../filters";
+
+export default async function RegistoListPage({
+  params,
+  searchParams,
+}: PageProps<"/registos/[kind]">) {
+  await requireSession();
+  const { kind: kindParam } = await params;
+  if (!isKind(kindParam)) notFound();
+  const kind = kindParam;
+
+  const { status, sector, year, technician } = await searchParams;
+  const filters = {
+    status: typeof status === "string" ? status : undefined,
+    sector: typeof sector === "string" ? sector : undefined,
+    year: typeof year === "string" ? year : undefined,
+    technician: typeof technician === "string" ? technician : undefined,
+  };
+
+  const [entries, { sectors, years }] = await Promise.all([
+    getEntries(kind, filters),
+    getFilterOptions(kind),
+  ]);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{KINDS[kind].label}</h1>
+          <p className="text-sm text-muted-foreground">
+            {entries.length} registo{entries.length === 1 ? "" : "s"}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="outline">
+            <Link href={`/registos/${kind}/estatisticas`}>
+              <BarChart3 />
+              Estatísticas
+            </Link>
+          </Button>
+          <Button asChild>
+            <Link href={`/registos/${kind}/novo`}>
+              <Plus />
+              Novo registo
+            </Link>
+          </Button>
+        </div>
+      </div>
+
+      <RegistoFilters sectors={sectors} years={years} selected={filters} />
+
+      {entries.length > 0 ? (
+        <div className="overflow-x-auto rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nº</TableHead>
+                <TableHead>Data</TableHead>
+                <TableHead>Técnico</TableHead>
+                <TableHead>Setor</TableHead>
+                <TableHead>Local</TableHead>
+                <TableHead>Estado</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {entries.map((entry) => (
+                <TableRow key={entry.id}>
+                  <TableCell>
+                    <Link
+                      href={`/registos/${kind}/${entry.id}`}
+                      className="font-medium hover:underline"
+                    >
+                      {entry.entry_number}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
+                    {new Date(entry.started_at).toLocaleDateString("pt-PT")}
+                  </TableCell>
+                  <TableCell className="text-sm">{entry.technician}</TableCell>
+                  <TableCell className="text-sm">{entry.sector}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {entry.location ?? "—"}
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge status={entry.status} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed py-16 text-center">
+          <p className="text-sm text-muted-foreground">Nenhum registo encontrado.</p>
+        </div>
+      )}
+    </div>
+  );
+}

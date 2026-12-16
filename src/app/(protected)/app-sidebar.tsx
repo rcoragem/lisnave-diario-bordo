@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpenText, CalendarDays, ListChecks, ShieldCheck, Tags } from "lucide-react";
+import {
+  BookOpenText,
+  CalendarDays,
+  ClipboardList,
+  HardHat,
+  ListChecks,
+  ShieldCheck,
+  Tags,
+} from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -21,6 +29,11 @@ import { NavUser } from "./nav-user";
 const navMain = [
   { title: "Lista", href: "/", icon: ListChecks },
   { title: "Calendário", href: "/calendar", icon: CalendarDays },
+];
+
+const navRegistos = [
+  { title: "Oportunidades de Melhoria", href: "/registos/melhorias", icon: ClipboardList },
+  { title: "Recomendações de Segurança", href: "/registos/seguranca", icon: HardHat },
 ];
 
 const navManage = [{ title: "Types", href: "/types", icon: Tags }];
@@ -85,6 +98,7 @@ export function AppSidebar({
       </SidebarHeader>
       <SidebarContent>
         {renderGroup("Registos", navMain)}
+        {renderGroup("QAS", navRegistos)}
         {renderGroup("Gestão", navManage)}
         {isAdmin ? renderGroup("Admin", navAdmin) : null}
       </SidebarContent>
