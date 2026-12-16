@@ -1,19 +1,29 @@
 import { requireSession } from "@/lib/supabase/require-session";
+import { getProfile } from "@/lib/supabase/profile";
 import { createClient } from "@/lib/supabase/server";
 import { getEntries } from "../entries/queries";
 import { TypeFilter } from "../entries/type-filter";
+import { UserPicker } from "../user-picker";
 import { CalendarViewClient } from "./calendar-view-client";
 
 export default async function CalendarPage({
   searchParams,
 }: PageProps<"/calendar">) {
   const claims = await requireSession();
-  const { type } = await searchParams;
+  const { type, as } = await searchParams;
   const typeId = typeof type === "string" ? type : undefined;
+
+  const profile = await getProfile(claims.sub as string);
+  const isAdmin = profile?.role === "admin";
+  const selectedUserId = isAdmin && typeof as === "string" ? as : (claims.sub as string);
+
   const supabase = await createClient();
-  const [entries, { data: types }] = await Promise.all([
-    getEntries({ userId: claims.sub as string, typeId }),
+  const [entries, { data: types }, { data: users }] = await Promise.all([
+    getEntries({ userId: selectedUserId, typeId }),
     supabase.from("types").select("id, name").order("name"),
+    isAdmin
+      ? supabase.from("profiles").select("user_id, email").order("email")
+      : Promise.resolve({ data: null }),
   ]);
 
   return (
@@ -25,7 +35,10 @@ export default async function CalendarPage({
             Tarefas organizadas por dia, coloridas pelo seu type.
           </p>
         </div>
-        <TypeFilter types={types ?? []} selected={typeId} />
+        <div className="flex items-center gap-2">
+          {isAdmin ? <UserPicker users={users ?? []} selected={selectedUserId} /> : null}
+          <TypeFilter types={types ?? []} selected={typeId} />
+        </div>
       </div>
       {entries.length > 0 ? (
         <CalendarViewClient entries={entries} />

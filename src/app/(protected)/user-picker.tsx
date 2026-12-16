@@ -16,7 +16,7 @@ export function UserPicker({
   selected,
 }: {
   users: UserOption[];
-  selected?: string;
+  selected: string;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -29,9 +29,9 @@ export function UserPicker({
   }
 
   return (
-    <Select value={selected ?? ""} onValueChange={onChange}>
+    <Select value={selected} onValueChange={onChange}>
       <SelectTrigger aria-label="Ver tarefas de" className="w-56">
-        <SelectValue placeholder="Escolher pessoa..." />
+        <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {users.map((user) => (
