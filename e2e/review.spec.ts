@@ -184,3 +184,11 @@ test.describe("FILTER-01: type filter shared by list and calendar", () => {
     await expect(page.getByText("Sem tarefas neste período.")).toBeVisible();
   });
 });
+
+// TODO(DETAIL-01 follow-up): add e2e coverage for the photo lightbox
+// (click a thumbnail -> full-size image opens) and for a photo_paths
+// entry pointing at a missing storage object being skipped instead of
+// rendered as a broken <img>. Fixed live against production data
+// (entries/[id]/page.tsx, entries/photo-gallery.tsx) without tests per
+// explicit instruction during this POC's phone checkpoint -- write
+// these before the next phase ships.

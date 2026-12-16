@@ -3,6 +3,7 @@ import Link from "next/link";
 import { formatOccurredAt } from "@/lib/format-date";
 import { requireSession } from "@/lib/supabase/require-session";
 import { createClient } from "@/lib/supabase/server";
+import { PhotoGallery } from "../photo-gallery";
 
 export default async function EntryDetailPage({
   params,
@@ -19,12 +20,17 @@ export default async function EntryDetailPage({
 
   if (!entry) notFound();
 
-  const photos = await Promise.all(
+  const signedPhotos = await Promise.all(
     entry.photo_paths.map(async (path) => {
       const { data } = await supabase.storage.from("photos").createSignedUrl(path, 3600);
-      return { path, url: data?.signedUrl ?? "" };
+      return data ? { path, url: data.signedUrl } : null;
     }),
   );
+  // A path can point at a storage object that no longer exists (an
+  // interrupted upload from before this one's Server Action existed, or
+  // manual test data) -- createSignedUrl then returns no data. Skip it
+  // rather than rendering a broken/blank <img>.
+  const photos = signedPhotos.filter((photo) => photo !== null);
 
   return (
     <div className="flex flex-col gap-4">
@@ -44,19 +50,7 @@ export default async function EntryDetailPage({
         <p className="whitespace-pre-wrap">{entry.description}</p>
       ) : null}
 
-      {photos.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {photos.map((photo) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={photo.path}
-              src={photo.url}
-              alt=""
-              className="h-32 w-32 rounded-md object-cover"
-            />
-          ))}
-        </div>
-      ) : null}
+      <PhotoGallery photos={photos} />
 
       <div className="flex items-center gap-4">
         <a href={`/entries/${entry.id}/edit`} className="text-sm underline">
