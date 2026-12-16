@@ -121,6 +121,35 @@ export async function getNextEntryNumber(kind: Kind): Promise<string> {
   return `${String(next).padStart(2, "0")}/${year}`;
 }
 
+export type ExportRow = EntryDetail & { updates: string[] };
+
+export async function getEntriesForExport(kind: Kind): Promise<ExportRow[]> {
+  const supabase = await createClient();
+  const [{ data: entries }, { data: updates }] = await Promise.all([
+    supabase
+      .from(KINDS[kind].entryTable)
+      .select(DETAIL_COLUMNS)
+      .is("deleted_at", null)
+      .order("started_at", { ascending: true }),
+    supabase
+      .from(KINDS[kind].updatesTable)
+      .select("entry_id, position, note")
+      .order("position", { ascending: true }),
+  ]);
+
+  const notesByEntry = new Map<string, string[]>();
+  for (const update of updates ?? []) {
+    const list = notesByEntry.get(update.entry_id) ?? [];
+    list.push(update.note);
+    notesByEntry.set(update.entry_id, list);
+  }
+
+  return (entries ?? []).map((entry) => ({
+    ...entry,
+    updates: notesByEntry.get(entry.id) ?? [],
+  }));
+}
+
 export async function getStats(kind: Kind) {
   const supabase = await createClient();
   const { data } = await supabase

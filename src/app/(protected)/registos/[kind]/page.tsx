@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BarChart3, Plus } from "lucide-react";
+import { BarChart3, Download, Plus } from "lucide-react";
 import { requireSession } from "@/lib/supabase/require-session";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,6 +48,12 @@ export default async function RegistoListPage({
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Button asChild variant="outline">
+            <a href="/registos/export" download>
+              <Download />
+              Exportar
+            </a>
+          </Button>
           <Button asChild variant="outline">
             <Link href={`/registos/${kind}/estatisticas`}>
               <BarChart3 />
