@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { createEntry, updateEntry, type EntryFormState } from "./entry-actions";
-import { prepareAndUploadPhotos } from "./photo-upload";
+import { prepareAndUploadPhotos } from "@/lib/photo-upload";
 
 type TypeOption = { id: string; name: string; color: string };
 type ExistingPhoto = { path: string; url: string };

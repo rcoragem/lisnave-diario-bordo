@@ -3,7 +3,7 @@ import Link from "next/link";
 import { formatOccurredAt } from "@/lib/format-date";
 import { requireSession } from "@/lib/supabase/require-session";
 import { createClient } from "@/lib/supabase/server";
-import { PhotoGallery } from "../photo-gallery";
+import { PhotoGallery } from "@/components/photo-gallery";
 
 export default async function EntryDetailPage({
   params,

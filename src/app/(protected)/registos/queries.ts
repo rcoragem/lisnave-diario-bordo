@@ -17,6 +17,7 @@ export type EntryDetail = EntrySummary & {
   description: string;
   proposed_fix: string | null;
   implemented_fix: string | null;
+  photo_paths: string[];
   created_by_user_id: string | null;
   created_at: string;
 };
@@ -31,7 +32,7 @@ export type UpdateNote = {
 
 const SUMMARY_COLUMNS =
   "id, entry_number, started_at, technician, sector, location, equipment, organ, status";
-const DETAIL_COLUMNS = `${SUMMARY_COLUMNS}, description, proposed_fix, implemented_fix, created_by_user_id, created_at`;
+const DETAIL_COLUMNS = `${SUMMARY_COLUMNS}, description, proposed_fix, implemented_fix, photo_paths, created_by_user_id, created_at`;
 
 export async function getEntries(
   kind: Kind,
@@ -64,6 +65,20 @@ export async function getEntry(kind: Kind, id: string): Promise<EntryDetail | nu
     .eq("id", id)
     .single();
   return data ?? null;
+}
+
+export async function getSignedPhotoUrls(
+  paths: string[],
+): Promise<{ path: string; url: string }[]> {
+  if (paths.length === 0) return [];
+  const supabase = await createClient();
+  const signed = await Promise.all(
+    paths.map(async (path) => {
+      const { data } = await supabase.storage.from("registos-photos").createSignedUrl(path, 3600);
+      return data ? { path, url: data.signedUrl } : null;
+    }),
+  );
+  return signed.filter((photo) => photo !== null);
 }
 
 export async function getUpdates(kind: Kind, entryId: string): Promise<UpdateNote[]> {

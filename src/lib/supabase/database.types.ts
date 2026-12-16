@@ -39,6 +39,7 @@ export type Database = {
           implemented_fix: string | null;
           location: string | null;
           organ: string | null;
+          photo_paths: string[];
           proposed_fix: string | null;
           sector: string;
           started_at: string;
@@ -57,6 +58,7 @@ export type Database = {
           implemented_fix?: string | null;
           location?: string | null;
           organ?: string | null;
+          photo_paths?: string[];
           proposed_fix?: string | null;
           sector: string;
           started_at: string;
@@ -74,6 +76,7 @@ export type Database = {
           implemented_fix?: string | null;
           location?: string | null;
           organ?: string | null;
+          photo_paths?: string[];
           proposed_fix?: string | null;
           sector?: string;
           started_at?: string;
@@ -152,6 +155,7 @@ export type Database = {
           implemented_fix: string | null;
           location: string | null;
           organ: string | null;
+          photo_paths: string[];
           proposed_fix: string | null;
           sector: string;
           started_at: string;
@@ -170,6 +174,7 @@ export type Database = {
           implemented_fix?: string | null;
           location?: string | null;
           organ?: string | null;
+          photo_paths?: string[];
           proposed_fix?: string | null;
           sector: string;
           started_at: string;
@@ -187,6 +192,7 @@ export type Database = {
           implemented_fix?: string | null;
           location?: string | null;
           organ?: string | null;
+          photo_paths?: string[];
           proposed_fix?: string | null;
           sector?: string;
           started_at?: string;

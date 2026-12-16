@@ -5,10 +5,11 @@ import { requireSession } from "@/lib/supabase/require-session";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { isKind, KINDS } from "../../shared";
-import { getEntry, getUpdates } from "../../queries";
+import { getEntry, getSignedPhotoUrls, getUpdates } from "../../queries";
 import { deleteEntry } from "../../actions";
 import { StatusBadge } from "../../status-badge";
 import { AddUpdateForm } from "../../add-update-form";
+import { PhotoGallery } from "@/components/photo-gallery";
 
 export default async function RegistoDetailPage({ params }: PageProps<"/registos/[kind]/[id]">) {
   await requireSession();
@@ -18,6 +19,8 @@ export default async function RegistoDetailPage({ params }: PageProps<"/registos
 
   const [entry, updates] = await Promise.all([getEntry(kind, id), getUpdates(kind, id)]);
   if (!entry) notFound();
+
+  const photos = await getSignedPhotoUrls(entry.photo_paths);
 
   const fields: Array<[string, string | null]> = [
     ["Local", entry.location],
@@ -72,6 +75,8 @@ export default async function RegistoDetailPage({ params }: PageProps<"/registos
           <p className="whitespace-pre-wrap text-sm">{entry.implemented_fix}</p>
         </div>
       ) : null}
+
+      <PhotoGallery photos={photos} />
 
       <div className="flex flex-col gap-2">
         <h2 className="text-sm font-semibold">Atualizações</h2>

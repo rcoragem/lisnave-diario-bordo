@@ -35,6 +35,7 @@ const entryFields = {
   proposed_fix: optionalText(5000),
   status: z.enum(STATUSES),
   implemented_fix: optionalText(5000),
+  photo_paths: z.array(z.string().min(1)).max(10).optional().default([]),
 };
 
 const createEntrySchema = z.object(entryFields);
@@ -54,6 +55,7 @@ function readFields(formData: FormData) {
     proposed_fix: formData.get("proposed_fix") ?? "",
     status: formData.get("status"),
     implemented_fix: formData.get("implemented_fix") ?? "",
+    photo_paths: formData.getAll("photo_paths").map(String).filter(Boolean),
   };
 }
 
@@ -108,6 +110,14 @@ export async function updateEntry(
     return { error: GENERIC_ERROR };
   }
 
+  const removedPaths = formData
+    .getAll("removed_photo_paths")
+    .map(String)
+    .filter(Boolean);
+  if (removedPaths.length > 0) {
+    await supabase.storage.from("registos-photos").remove(removedPaths);
+  }
+
   revalidatePath(`/registos/${kind}`);
   redirect(backPath(kind, id));
 }
@@ -118,7 +128,16 @@ export async function deleteEntry(formData: FormData): Promise<void> {
   const kind = kindSchema.parse(formData.get("kind"));
   const id = z.uuid().parse(formData.get("id"));
   const supabase = await createClient();
-  await supabase.from(KINDS[kind].entryTable).delete().eq("id", id);
+  const { data, error } = await supabase
+    .from(KINDS[kind].entryTable)
+    .delete()
+    .eq("id", id)
+    .select("photo_paths")
+    .single();
+
+  if (!error && data?.photo_paths?.length) {
+    await supabase.storage.from("registos-photos").remove(data.photo_paths);
+  }
 
   revalidatePath(`/registos/${kind}`);
   redirect(`/registos/${kind}`);
