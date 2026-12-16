@@ -5,8 +5,9 @@ import heic2any from "heic2any";
 import { createClient } from "@/lib/supabase/client";
 
 const COMPRESS_OPTIONS = {
-  maxSizeMB: 1,
-  maxWidthOrHeight: 1920,
+  maxSizeMB: 0.4,
+  maxWidthOrHeight: 1600,
+  initialQuality: 0.8,
   useWebWorker: true,
 };
 
