@@ -2,8 +2,7 @@
 
 import { useActionState } from "react";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { editType, type EditTypeState } from "./type-actions";
 
 const initialState: EditTypeState = { ok: false, error: null };
@@ -20,29 +19,33 @@ export function EditTypeForm({
   const [state, formAction] = useActionState(editType, initialState);
 
   return (
-    <form action={formAction} className="flex flex-wrap items-end gap-2">
-      <input type="hidden" name="id" value={id} />
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={`name-${id}`} className="text-sm font-semibold">
-          Nome
-        </Label>
-        <Input id={`name-${id}`} name="name" defaultValue={name} required maxLength={50} />
+    <form action={formAction} className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <input type="hidden" name="id" value={id} />
+        <input
+          aria-label="Cor"
+          name="color"
+          type="color"
+          defaultValue={color}
+          className="size-9 shrink-0 rounded-md border border-input p-0.5"
+        />
+        <Input
+          aria-label="Nome"
+          name="name"
+          defaultValue={name}
+          required
+          maxLength={50}
+          className="max-w-56"
+        />
+        <SubmitButton variant="secondary" size="sm">
+          Guardar
+        </SubmitButton>
       </div>
-      <input
-        aria-label="Cor"
-        name="color"
-        type="color"
-        defaultValue={color}
-        className="h-9 w-16 rounded-md border border-input"
-      />
       {state.error && (
-        <p role="alert" className="w-full text-sm text-red-600">
+        <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       )}
-      <Button type="submit" variant="secondary" className="h-11">
-        Guardar
-      </Button>
     </form>
   );
 }

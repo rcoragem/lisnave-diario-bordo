@@ -1,8 +1,17 @@
 "use client";
 
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type TypeOption = { id: string; name: string };
+
+const ALL = "all";
 
 export function TypeFilter({ types, selected }: { types: TypeOption[]; selected?: string }) {
   const router = useRouter();
@@ -11,28 +20,28 @@ export function TypeFilter({ types, selected }: { types: TypeOption[]; selected?
 
   function onChange(value: string) {
     const params = new URLSearchParams(searchParams);
-    if (value) {
-      params.set("type", value);
-    } else {
+    if (value === ALL) {
       params.delete("type");
+    } else {
+      params.set("type", value);
     }
     const qs = params.toString();
     router.push(qs ? `${pathname}?${qs}` : pathname);
   }
 
   return (
-    <select
-      aria-label="Filtrar por type"
-      className="h-11 rounded-md border px-3 text-sm"
-      value={selected ?? ""}
-      onChange={(event) => onChange(event.target.value)}
-    >
-      <option value="">Todos</option>
-      {types.map((type) => (
-        <option key={type.id} value={type.id}>
-          {type.name}
-        </option>
-      ))}
-    </select>
+    <Select value={selected ?? ALL} onValueChange={onChange}>
+      <SelectTrigger aria-label="Filtrar por type" className="w-44">
+        <SelectValue placeholder="Todos" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={ALL}>Todos os tipos</SelectItem>
+        {types.map((type) => (
+          <SelectItem key={type.id} value={type.id}>
+            {type.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }

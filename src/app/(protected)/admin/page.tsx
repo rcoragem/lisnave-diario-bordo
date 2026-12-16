@@ -9,6 +9,15 @@ import { CalendarViewClient } from "../calendar/calendar-view-client";
 import { formatOccurredAt } from "@/lib/format-date";
 import { UserPicker } from "./user-picker";
 import { RoleForm } from "./role-form";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const claims = await requireSession();
@@ -41,7 +50,12 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-4">
-        <h1 className="text-xl font-semibold">Tarefas por pessoa</h1>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Tarefas por pessoa</h1>
+          <p className="text-sm text-muted-foreground">
+            Consulte as tarefas registadas por qualquer utilizador.
+          </p>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <UserPicker users={users ?? []} selected={selectedUserId} />
           {selectedUserId ? <TypeFilter types={types ?? []} selected={typeId} /> : null}
@@ -49,42 +63,54 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
 
         {selectedUserId ? (
           <>
-            <nav className="flex gap-4 text-sm">
-              <Link
-                href={listHref}
-                className={!calendarView ? "font-semibold text-blue-600" : "underline"}
-              >
-                Lista
-              </Link>
-              <Link
-                href={calendarHref}
-                className={calendarView ? "font-semibold text-blue-600" : "underline"}
-              >
-                Calendário
-              </Link>
-            </nav>
+            <div className="inline-flex w-fit items-center gap-1 rounded-lg border bg-muted p-1">
+              <Button asChild size="sm" variant={!calendarView ? "secondary" : "ghost"}>
+                <Link href={listHref}>Lista</Link>
+              </Button>
+              <Button asChild size="sm" variant={calendarView ? "secondary" : "ghost"}>
+                <Link href={calendarHref}>Calendário</Link>
+              </Button>
+            </div>
 
             {entries.length === 0 ? (
               <p className="text-sm text-muted-foreground">Sem tarefas neste período.</p>
             ) : calendarView ? (
               <CalendarViewClient entries={entries} />
             ) : (
-              <ul className="flex flex-col gap-2">
-                {entries.map((entry) => (
-                  <li key={entry.id} className="flex items-center gap-2">
-                    <span
-                      className="size-3 shrink-0 rounded-full"
-                      style={{ backgroundColor: entry.types?.color }}
-                    />
-                    <a href={`/entries/${entry.id}`} className="flex-1">
-                      {entry.title}
-                    </a>
-                    <span className="text-sm text-muted-foreground">
-                      {formatOccurredAt(entry.occurred_at)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <div className="rounded-lg border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Tipo</TableHead>
+                      <TableHead>Título</TableHead>
+                      <TableHead>Data</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {entries.map((entry) => (
+                      <TableRow key={entry.id}>
+                        <TableCell>
+                          <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+                            <span
+                              className="size-2.5 shrink-0 rounded-full"
+                              style={{ backgroundColor: entry.types?.color }}
+                            />
+                            {entry.types?.name}
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <Link href={`/entries/${entry.id}`} className="font-medium hover:underline">
+                            {entry.title}
+                          </Link>
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {formatOccurredAt(entry.occurred_at)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             )}
           </>
         ) : (
@@ -93,19 +119,34 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-semibold">Utilizadores</h2>
-        <ul className="flex flex-col gap-2">
-          {(users ?? []).map((user) => (
-            <li key={user.user_id} className="flex items-center gap-3">
-              <span className="flex-1">{user.email}</span>
-              <RoleForm
-                userId={user.user_id}
-                role={user.role}
-                disabled={user.user_id === claims.sub}
-              />
-            </li>
-          ))}
-        </ul>
+        <div>
+          <h2 className="text-2xl font-semibold tracking-tight">Utilizadores</h2>
+          <p className="text-sm text-muted-foreground">Gira o papel de cada utilizador.</p>
+        </div>
+        <div className="rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Email</TableHead>
+                <TableHead>Role</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(users ?? []).map((user) => (
+                <TableRow key={user.user_id}>
+                  <TableCell className="font-medium">{user.email}</TableCell>
+                  <TableCell>
+                    <RoleForm
+                      userId={user.user_id}
+                      role={user.role}
+                      disabled={user.user_id === claims.sub}
+                    />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </section>
     </div>
   );

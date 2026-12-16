@@ -1,6 +1,13 @@
 "use client";
 
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type UserOption = { user_id: string; email: string };
 
@@ -17,28 +24,22 @@ export function UserPicker({
 
   function onChange(value: string) {
     const params = new URLSearchParams(searchParams);
-    if (value) {
-      params.set("as", value);
-    } else {
-      params.delete("as");
-    }
-    const qs = params.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname);
+    params.set("as", value);
+    router.push(`${pathname}?${params.toString()}`);
   }
 
   return (
-    <select
-      aria-label="Ver tarefas de"
-      className="h-11 rounded-md border px-3 text-sm"
-      value={selected ?? ""}
-      onChange={(event) => onChange(event.target.value)}
-    >
-      <option value="">Escolher pessoa...</option>
-      {users.map((user) => (
-        <option key={user.user_id} value={user.user_id}>
-          {user.email}
-        </option>
-      ))}
-    </select>
+    <Select value={selected ?? ""} onValueChange={onChange}>
+      <SelectTrigger aria-label="Ver tarefas de" className="w-56">
+        <SelectValue placeholder="Escolher pessoa..." />
+      </SelectTrigger>
+      <SelectContent>
+        {users.map((user) => (
+          <SelectItem key={user.user_id} value={user.user_id}>
+            {user.email}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }

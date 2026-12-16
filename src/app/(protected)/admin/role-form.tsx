@@ -1,7 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
-import { Button } from "@/components/ui/button";
+import { useActionState, useState } from "react";
+import { SubmitButton } from "@/components/ui/submit-button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { updateUserRole, type UpdateRoleState } from "./admin-actions";
 
 const initialState: UpdateRoleState = { ok: false, error: null };
@@ -15,26 +22,31 @@ export function RoleForm({
   role: "admin" | "tecnico";
   disabled?: boolean;
 }) {
-  const [state, formAction] = useActionState(updateUserRole, initialState);
+  const [state, formAction, isPending] = useActionState(updateUserRole, initialState);
+  const [selectedRole, setSelectedRole] = useState(role);
 
   return (
     <form action={formAction} className="flex items-center gap-2">
       <input type="hidden" name="userId" value={userId} />
-      <select
-        name="role"
-        defaultValue={role}
+      <input type="hidden" name="role" value={selectedRole} />
+      <Select
+        value={selectedRole}
+        onValueChange={(value) => setSelectedRole(value as "admin" | "tecnico")}
         disabled={disabled}
-        aria-label="Role"
-        className="h-9 rounded-md border px-2 text-sm disabled:opacity-50"
       >
-        <option value="tecnico">Técnico</option>
-        <option value="admin">Admin</option>
-      </select>
-      <Button type="submit" variant="secondary" size="sm" disabled={disabled}>
+        <SelectTrigger aria-label="Role" size="sm" className="w-32">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="tecnico">Técnico</SelectItem>
+          <SelectItem value="admin">Admin</SelectItem>
+        </SelectContent>
+      </Select>
+      <SubmitButton variant="secondary" size="sm" disabled={disabled} loading={isPending}>
         Guardar
-      </Button>
+      </SubmitButton>
       {state.error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       )}

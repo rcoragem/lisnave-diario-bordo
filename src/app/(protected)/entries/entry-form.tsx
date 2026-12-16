@@ -31,7 +31,7 @@ function toDatetimeLocalValue(date: Date): string {
 
 export function EntryForm({ types, mode, entry, existingPhotos = [] }: EntryFormProps) {
   const action = mode === "create" ? createEntry : updateEntry;
-  const [state, formAction] = useActionState(action, initialState);
+  const [state, formAction, isPending] = useActionState(action, initialState);
   const [keptPaths, setKeptPaths] = useState(existingPhotos.map((p) => p.path));
   const [removedPaths, setRemovedPaths] = useState<string[]>([]);
   const [newFiles, setNewFiles] = useState<File[]>([]);
@@ -175,7 +175,7 @@ export function EntryForm({ types, mode, entry, existingPhotos = [] }: EntryForm
 
       <Button
         type="submit"
-        disabled={uploading}
+        loading={uploading || isPending}
         className="h-11 w-full bg-blue-600 text-white hover:bg-blue-600/90"
       >
         Guardar tarefa
