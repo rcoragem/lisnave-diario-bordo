@@ -42,7 +42,6 @@ export function RegisterForm() {
                 type="email"
                 autoComplete="email"
                 required
-                className="focus-visible:ring-blue-600"
               />
             </div>
             <div className="flex flex-col gap-2">
@@ -56,7 +55,6 @@ export function RegisterForm() {
                 autoComplete="new-password"
                 required
                 minLength={6}
-                className="focus-visible:ring-blue-600"
               />
             </div>
             <div className="flex flex-col gap-2">
@@ -70,7 +68,6 @@ export function RegisterForm() {
                 autoComplete="new-password"
                 required
                 minLength={6}
-                className="focus-visible:ring-blue-600"
               />
             </div>
             {state.error && (
@@ -78,11 +75,7 @@ export function RegisterForm() {
                 <AlertTitle>{state.error}</AlertTitle>
               </Alert>
             )}
-            <Button
-              type="submit"
-              disabled={isPending}
-              className="h-11 w-full bg-blue-600 text-white hover:bg-blue-600/90"
-            >
+            <Button type="submit" loading={isPending} className="h-11 w-full">
               Criar conta
             </Button>
             <Link href="/login" className="text-center text-sm underline">

@@ -173,11 +173,7 @@ export function EntryForm({ types, mode, entry, existingPhotos = [] }: EntryForm
         </p>
       )}
 
-      <Button
-        type="submit"
-        loading={uploading || isPending}
-        className="h-11 w-full bg-blue-600 text-white hover:bg-blue-600/90"
-      >
+      <Button type="submit" loading={uploading || isPending} className="h-11 w-full">
         Guardar tarefa
       </Button>
     </form>

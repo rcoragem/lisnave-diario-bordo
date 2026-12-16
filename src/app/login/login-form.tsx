@@ -31,7 +31,6 @@ export function LoginForm({ next }: { next: string }) {
               type="email"
               autoComplete="email"
               required
-              className="focus-visible:ring-blue-600"
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -44,7 +43,6 @@ export function LoginForm({ next }: { next: string }) {
               type="password"
               autoComplete="current-password"
               required
-              className="focus-visible:ring-blue-600"
             />
           </div>
           <input type="hidden" name="next" value={next} />
@@ -56,11 +54,7 @@ export function LoginForm({ next }: { next: string }) {
               </AlertDescription>
             </Alert>
           )}
-          <Button
-            type="submit"
-            disabled={isPending}
-            className="h-11 w-full bg-blue-600 text-white hover:bg-blue-600/90"
-          >
+          <Button type="submit" loading={isPending} className="h-11 w-full">
             Entrar
           </Button>
           <Link href="/register" className="text-center text-sm underline">
