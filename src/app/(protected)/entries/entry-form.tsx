@@ -168,7 +168,7 @@ export function EntryForm({ types, mode, entry, existingPhotos = [] }: EntryForm
       </div>
 
       {(state.error || uploadError) && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-destructive">
           {uploadError ?? state.error}
         </p>
       )}
