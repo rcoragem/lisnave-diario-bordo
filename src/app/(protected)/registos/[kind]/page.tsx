@@ -81,7 +81,7 @@ export default async function RegistoListPage({
                 <TableHead className="w-[18%]">Técnico</TableHead>
                 <TableHead className="w-[18%]">Setor</TableHead>
                 <TableHead className="w-auto">Local</TableHead>
-                <TableHead className="w-28">Estado</TableHead>
+                <TableHead className="w-44">Estado</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
