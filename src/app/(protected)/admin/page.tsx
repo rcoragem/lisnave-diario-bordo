@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/supabase/require-session";
 import { getProfile } from "@/lib/supabase/profile";
-import { displayName } from "@/lib/display-name";
 import { createClient } from "@/lib/supabase/server";
 import { RoleForm } from "./role-form";
 import {
@@ -34,14 +33,16 @@ export default async function AdminPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Utilizador</TableHead>
+              <TableHead>Nome</TableHead>
+              <TableHead>Email</TableHead>
               <TableHead>Role</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {(users ?? []).map((user) => (
               <TableRow key={user.user_id}>
-                <TableCell className="font-medium">{displayName(user)}</TableCell>
+                <TableCell className="font-medium">{user.name ?? "—"}</TableCell>
+                <TableCell className="text-sm text-muted-foreground">{user.email}</TableCell>
                 <TableCell>
                   <RoleForm
                     userId={user.user_id}
