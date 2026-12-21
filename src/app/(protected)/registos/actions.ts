@@ -122,6 +122,37 @@ export async function updateEntry(
   redirect(backPath(kind, id));
 }
 
+const updateStatusSchema = z.object({
+  kind: kindSchema,
+  id: z.uuid(),
+  status: z.enum(STATUSES),
+});
+
+export async function updateEntryStatus(
+  kind: string,
+  id: string,
+  status: string,
+): Promise<{ error: string | null }> {
+  await requireSession();
+
+  const parsed = updateStatusSchema.safeParse({ kind, id, status });
+  if (!parsed.success) {
+    return { error: INVALID_ERROR };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from(KINDS[parsed.data.kind].entryTable)
+    .update({ status: parsed.data.status })
+    .eq("id", parsed.data.id);
+  if (error) {
+    return { error: GENERIC_ERROR };
+  }
+
+  revalidatePath(`/registos/${parsed.data.kind}`);
+  return { error: null };
+}
+
 export async function deleteEntry(formData: FormData): Promise<void> {
   await requireSession();
 

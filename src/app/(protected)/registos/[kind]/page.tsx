@@ -11,9 +11,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { isKind, KINDS } from "../shared";
+import { isKind, KINDS, type Status } from "../shared";
 import { getEntries, getFilterOptions } from "../queries";
-import { StatusBadge } from "../status-badge";
+import { StatusSelect } from "../status-select";
 import { RegistoFilters } from "../filters";
 
 export default async function RegistoListPage({
@@ -111,7 +111,7 @@ export default async function RegistoListPage({
                     {entry.location ?? "—"}
                   </TableCell>
                   <TableCell>
-                    <StatusBadge status={entry.status} />
+                    <StatusSelect kind={kind} id={entry.id} status={entry.status as Status} />
                   </TableCell>
                 </TableRow>
               ))}
