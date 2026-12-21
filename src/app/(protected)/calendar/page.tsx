@@ -22,7 +22,7 @@ export default async function CalendarPage({
     getEntries({ userId: selectedUserId, typeId }),
     supabase.from("types").select("id, name").is("deleted_at", null).order("name"),
     isAdmin
-      ? supabase.from("profiles").select("user_id, email").order("email")
+      ? supabase.from("profiles").select("user_id, email, name").order("email")
       : Promise.resolve({ data: null }),
   ]);
 

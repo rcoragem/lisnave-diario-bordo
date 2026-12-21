@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { requireSession } from "@/lib/supabase/require-session";
 import { getProfile } from "@/lib/supabase/profile";
+import { displayName } from "@/lib/display-name";
 import { createClient } from "@/lib/supabase/server";
 import { deleteEntry } from "./entries/entry-actions";
 import { getEntries } from "./entries/queries";
@@ -34,11 +35,11 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     getEntries({ userId: selectedUserId, typeId }),
     supabase.from("types").select("id, name").is("deleted_at", null).order("name"),
     isAdmin
-      ? supabase.from("profiles").select("user_id, email").order("email")
+      ? supabase.from("profiles").select("user_id, email, name").order("email")
       : Promise.resolve({ data: null }),
   ]);
 
-  const viewedEmail = users?.find((user) => user.user_id === selectedUserId)?.email;
+  const viewedUser = users?.find((user) => user.user_id === selectedUserId);
 
   return (
     <div className="flex flex-col gap-6">
@@ -46,7 +47,9 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Tarefas</h1>
           <p className="text-sm text-muted-foreground">
-            {isOwnView ? `Sessão iniciada como ${claims.email}` : `A ver tarefas de ${viewedEmail}`}
+            {isOwnView
+              ? `Sessão iniciada como ${displayName(profile) || claims.email}`
+              : `A ver tarefas de ${displayName(viewedUser)}`}
           </p>
         </div>
         <div className="flex items-center gap-2">

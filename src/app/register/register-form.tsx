@@ -33,6 +33,12 @@ export function RegisterForm() {
         ) : (
           <form action={formAction} className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
+              <Label htmlFor="name" className="text-sm font-semibold">
+                Nome
+              </Label>
+              <Input id="name" name="name" autoComplete="name" required />
+            </div>
+            <div className="flex flex-col gap-2">
               <Label htmlFor="email" className="text-sm font-semibold">
                 Email
               </Label>

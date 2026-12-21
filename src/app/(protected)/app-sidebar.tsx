@@ -46,12 +46,12 @@ const navSuperadmin = [{ title: "Auditoria", href: "/admin/auditoria", icon: His
 export function AppSidebar({
   isAdmin,
   isSuperadmin,
-  email,
+  name,
   role,
 }: {
   isAdmin: boolean;
   isSuperadmin: boolean;
-  email: string;
+  name: string;
   role: string;
 }) {
   const pathname = usePathname();
@@ -109,7 +109,7 @@ export function AppSidebar({
         {isSuperadmin ? renderGroup("Superadmin", navSuperadmin) : null}
       </SidebarContent>
       <SidebarFooter>
-        <NavUser email={email} role={role} />
+        <NavUser name={name} role={role} />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

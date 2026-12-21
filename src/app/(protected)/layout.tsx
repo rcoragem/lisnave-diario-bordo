@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { requireSession } from "@/lib/supabase/require-session";
 import { getProfile } from "@/lib/supabase/profile";
+import { displayName } from "@/lib/display-name";
 import { isSuperadmin } from "@/lib/superadmin";
 import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -19,7 +20,7 @@ export default async function ProtectedLayout({
       <AppSidebar
         isAdmin={profile?.role === "admin"}
         isSuperadmin={isSuperadmin(claims.email as string)}
-        email={profile?.email ?? (claims.email as string) ?? ""}
+        name={displayName(profile) || (claims.email as string) || ""}
         role={profile?.role ?? "tecnico"}
       />
       <SidebarInset>

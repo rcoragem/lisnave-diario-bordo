@@ -9,6 +9,7 @@ const GENERIC_ERROR = "Não foi possível criar a conta. Tente novamente.";
 
 const registerSchema = z
   .object({
+    name: z.string().trim().min(1).max(200),
     email: z.email(),
     password: z.string().min(6).max(256),
     confirmPassword: z.string().min(6).max(256),
@@ -23,6 +24,7 @@ export async function register(
   formData: FormData,
 ): Promise<RegisterState> {
   const parsed = registerSchema.safeParse({
+    name: formData.get("name"),
     email: formData.get("email"),
     password: formData.get("password"),
     confirmPassword: formData.get("confirmPassword"),
@@ -37,6 +39,7 @@ export async function register(
   const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
+    options: { data: { name: parsed.data.name } },
   });
 
   if (error) {

@@ -9,7 +9,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-type UserOption = { user_id: string; email: string };
+import { displayName } from "@/lib/display-name";
+
+type UserOption = { user_id: string; email: string; name: string | null };
 
 export function UserPicker({
   users,
@@ -36,7 +38,7 @@ export function UserPicker({
       <SelectContent>
         {users.map((user) => (
           <SelectItem key={user.user_id} value={user.user_id}>
-            {user.email}
+            {displayName(user)}
           </SelectItem>
         ))}
       </SelectContent>

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/supabase/require-session";
 import { getProfile } from "@/lib/supabase/profile";
+import { displayName } from "@/lib/display-name";
 import { createClient } from "@/lib/supabase/server";
 import { RoleForm } from "./role-form";
 import {
@@ -20,7 +21,7 @@ export default async function AdminPage() {
   const supabase = await createClient();
   const { data: users } = await supabase
     .from("profiles")
-    .select("user_id, email, role")
+    .select("user_id, email, name, role")
     .order("email");
 
   return (
@@ -33,14 +34,14 @@ export default async function AdminPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Email</TableHead>
+              <TableHead>Utilizador</TableHead>
               <TableHead>Role</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {(users ?? []).map((user) => (
               <TableRow key={user.user_id}>
-                <TableCell className="font-medium">{user.email}</TableCell>
+                <TableCell className="font-medium">{displayName(user)}</TableCell>
                 <TableCell>
                   <RoleForm
                     userId={user.user_id}

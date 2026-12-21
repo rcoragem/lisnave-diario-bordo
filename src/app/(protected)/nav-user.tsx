@@ -22,8 +22,8 @@ const ROLE_LABEL: Record<string, string> = {
   tecnico: "Técnico",
 };
 
-export function NavUser({ email, role }: { email: string; role: string }) {
-  const initial = email.charAt(0).toUpperCase();
+export function NavUser({ name, role }: { name: string; role: string }) {
+  const initial = name.charAt(0).toUpperCase();
 
   return (
     <SidebarMenu>
@@ -38,7 +38,7 @@ export function NavUser({ email, role }: { email: string; role: string }) {
                 <AvatarFallback className="rounded-lg">{initial}</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{email}</span>
+                <span className="truncate font-medium">{name}</span>
                 <span className="truncate text-xs text-muted-foreground">
                   {ROLE_LABEL[role] ?? role}
                 </span>
@@ -57,7 +57,7 @@ export function NavUser({ email, role }: { email: string; role: string }) {
                   <AvatarFallback className="rounded-lg">{initial}</AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">{email}</span>
+                  <span className="truncate font-medium">{name}</span>
                   <span className="truncate text-xs text-muted-foreground">
                     {ROLE_LABEL[role] ?? role}
                   </span>

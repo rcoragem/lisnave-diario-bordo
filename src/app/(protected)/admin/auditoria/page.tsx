@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/supabase/require-session";
 import { createClient } from "@/lib/supabase/server";
 import { isSuperadmin } from "@/lib/superadmin";
+import { displayName } from "@/lib/display-name";
 import {
   Table,
   TableBody,
@@ -37,10 +38,10 @@ export default async function AuditoriaPage({ searchParams }: PageProps<"/admin/
 
   const [{ data: logs }, { data: profiles }] = await Promise.all([
     query,
-    supabase.from("profiles").select("user_id, email"),
+    supabase.from("profiles").select("user_id, email, name"),
   ]);
 
-  const emailByUserId = new Map((profiles ?? []).map((p) => [p.user_id, p.email]));
+  const nameByUserId = new Map((profiles ?? []).map((p) => [p.user_id, displayName(p)]));
 
   return (
     <section className="flex flex-col gap-4">
@@ -85,7 +86,7 @@ export default async function AuditoriaPage({ searchParams }: PageProps<"/admin/
                       </Badge>
                     </TableCell>
                     <TableCell className="truncate text-sm">
-                      {log.changed_by ? (emailByUserId.get(log.changed_by) ?? log.changed_by) : "—"}
+                      {log.changed_by ? (nameByUserId.get(log.changed_by) || log.changed_by) : "—"}
                     </TableCell>
                     <TableCell className="text-sm">
                       <p className="text-muted-foreground">
