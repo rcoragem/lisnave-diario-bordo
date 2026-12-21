@@ -40,6 +40,7 @@ export function CalendarView({ entries }: { entries: EntrySummary[] }) {
         events={events}
         views={["month"]}
         defaultView="month"
+        popup
         getNow={() => toLisbonWallClockDate(new Date().toISOString())}
         style={{ height: 640 }}
         components={{ toolbar: CalendarToolbar }}
