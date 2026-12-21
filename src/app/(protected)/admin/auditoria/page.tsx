@@ -12,7 +12,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { TableFilter, tableLabel } from "./table-filter";
+import { TableFilter } from "./table-filter";
+import { tableLabel } from "./tables";
 import { diffRows, summarize } from "./diff";
 
 const ACTION_STYLES: Record<string, string> = {
